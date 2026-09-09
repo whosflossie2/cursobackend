@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { productosApi } from '../api/resources';
 import ProductImage from '../components/ProductImage';
-import { formatPrice } from '../utils/format';
+import { formatPrice, toImageUrl } from '../utils/format';
 import { useCart } from '../context/CartContext';
 import { Loader, ErrorState } from '../components/State';
 
@@ -29,10 +29,17 @@ function formatLista(texto) {
 
 export default function ProductoDetalle() {
   const { id } = useParams();
+  const location = useLocation();
+  // Si llegamos acá desde el catálogo (ProductCard nos manda de dónde
+  // venía, con categoría/orden y todo), volvemos ahí. Si alguien entra
+  // directo a este link (compartido, favoritos, etc.), no hay ese estado
+  // y caemos en /catalogo a secas.
+  const volverA = location.state?.volverA || '/catalogo';
   const [producto, setProducto] = useState(null);
   const [error, setError] = useState(null);
   const [cantidad, setCantidad] = useState(1);
   const [agregado, setAgregado] = useState(false);
+  const [imagenActiva, setImagenActiva] = useState(0);
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -50,8 +57,8 @@ export default function ProductoDetalle() {
 
   const nombre = producto.nombre ?? producto.name;
   const precio = producto.precio ?? producto.price ?? 0;
-  const imagen =
-    producto.imagen ?? producto.imagenes?.[0]?.url ?? producto.productos_imagenes?.[0]?.url;
+  const imagenesLista = producto.imagenes ?? producto.productos_imagenes ?? [];
+  const imagen = toImageUrl(imagenesLista[imagenActiva]?.url ?? producto.imagen);
 
   const perfilSabor = formatLista(producto.perfil_sabor);
   const presentacion = [producto.peso, producto.formato].filter(Boolean).join(' · ');
@@ -74,12 +81,27 @@ export default function ProductoDetalle() {
 
   return (
     <div className="max-w-7xl mx-auto px-5 py-12">
-      <Link to="/catalogo" className="text-xs uppercase tracking-wide link-underline">
+      <Link to={volverA} className="text-xs uppercase tracking-wide link-underline">
         ← Volver al catálogo
       </Link>
 
       <div className="grid md:grid-cols-2 gap-12 mt-6">
-        <ProductImage src={imagen} alt={nombre} className="w-full aspect-[4/5] object-cover bg-surface" />
+        <div>
+          <ProductImage src={imagen} alt={nombre} className="w-full aspect-[4/5] object-cover bg-surface" />
+          {imagenesLista.length > 1 && (
+            <div className="flex gap-2 mt-3">
+              {imagenesLista.map((img, i) => (
+                <button
+                  key={img.id ?? i}
+                  onClick={() => setImagenActiva(i)}
+                  className={`w-16 h-16 border hairline overflow-hidden ${i === imagenActiva ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100'}`}
+                >
+                  <ProductImage src={toImageUrl(img.url)} alt={`${nombre} ${i + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <div className="max-w-md">
           <h1 className="font-display text-3xl mb-1">{nombre}</h1>

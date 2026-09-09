@@ -15,12 +15,17 @@ export function CartProvider({ children }) {
   const addItem = (producto, cantidad = 1) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.id === producto.id);
+      const stockDisponible = typeof producto.stock === 'number' ? producto.stock : existing?.stock;
       if (existing) {
-        return prev.map((i) =>
-          i.id === producto.id ? { ...i, cantidad: i.cantidad + cantidad } : i
-        );
+        const nuevaCantidad =
+          typeof stockDisponible === 'number'
+            ? Math.min(existing.cantidad + cantidad, stockDisponible)
+            : existing.cantidad + cantidad;
+        return prev.map((i) => (i.id === producto.id ? { ...i, ...producto, cantidad: nuevaCantidad } : i));
       }
-      return [...prev, { ...producto, cantidad }];
+      const cantidadInicial =
+        typeof stockDisponible === 'number' ? Math.min(cantidad, stockDisponible) : cantidad;
+      return [...prev, { ...producto, cantidad: cantidadInicial }];
     });
   };
 

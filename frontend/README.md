@@ -1,9 +1,5 @@
 # TERRA — Cafés de origen (Frontend)
 
-Frontend en React + Vite + Tailwind conectado a tu backend real `cursobackend`
-(Express + MySQL). Tienda pública (catálogo, producto, carrito, checkout) +
-panel admin (productos, categorías, clientes, ventas, entrada de mercadería).
-
 ## Cómo correrlo
 
 ```bash

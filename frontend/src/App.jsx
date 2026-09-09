@@ -11,6 +11,10 @@ import Carrito from './pages/Carrito';
 import Checkout from './pages/Checkout';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import RecuperarPassword from './pages/RecuperarPassword';
+import RestablecerPassword from './pages/RestablecerPassword';
+import MiCuenta from './pages/MiCuenta';
+import MiPedidoDetalle from './pages/MiPedidoDetalle';
 import NotFound from './pages/NotFound';
 
 import AdminLayout from './pages/admin/AdminLayout';
@@ -19,6 +23,7 @@ import ProductosAdmin from './pages/admin/ProductosAdmin';
 import CategoriasAdmin from './pages/admin/CategoriasAdmin';
 import ClientesAdmin from './pages/admin/ClientesAdmin';
 import VentasAdmin from './pages/admin/VentasAdmin';
+import VentaDetalle from './pages/admin/VentaDetalle';
 import EntradaMercaderiaAdmin from './pages/admin/EntradaMercaderiaAdmin';
 
 export default function App() {
@@ -42,6 +47,24 @@ export default function App() {
               />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/recuperar-password" element={<RecuperarPassword />} />
+              <Route path="/restablecer-password" element={<RestablecerPassword />} />
+              <Route
+                path="/mi-cuenta"
+                element={
+                  <RequireAuth>
+                    <MiCuenta />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/mis-pedidos/:id"
+                element={
+                  <RequireAuth>
+                    <MiPedidoDetalle />
+                  </RequireAuth>
+                }
+              />
 
               <Route
                 path="/admin"
@@ -56,6 +79,7 @@ export default function App() {
                 <Route path="categorias" element={<CategoriasAdmin />} />
                 <Route path="clientes" element={<ClientesAdmin />} />
                 <Route path="ventas" element={<VentasAdmin />} />
+                <Route path="ventas/:id" element={<VentaDetalle />} />
                 <Route path="entrada-mercaderia" element={<EntradaMercaderiaAdmin />} />
               </Route>
 

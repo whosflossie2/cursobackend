@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { categoriasApi } from '../api/resources';
+
+// "Buenos días" antes de las 12, "Buenas tardes" hasta las 19, después
+// "Buenas noches". Así en vez de mostrarle a cualquiera cuántos clientes
+// tenemos ("Cliente #47"), saludamos por su nombre sin exponer ese dato.
+function saludoSegunHora() {
+  const hora = new Date().getHours();
+  if (hora < 12) return 'Buenos días';
+  if (hora < 19) return 'Buenas tardes';
+  return 'Buenas noches';
+}
 
 export default function Navbar() {
   const [categorias, setCategorias] = useState([]);
@@ -10,6 +20,10 @@ export default function Navbar() {
   const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const { count } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Si le da click a "Iniciar sesión" estando en cualquier página (no solo
+  // cuando lo redirige una ruta protegida), que vuelva ahí mismo después.
+  const loginUrl = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
   const [bump, setBump] = useState(false);
   const prevCount = useRef(count);
 
@@ -67,11 +81,16 @@ export default function Navbar() {
             {isAuthenticated ? (
               <div className="hidden sm:flex items-center gap-3">
                 <span className="text-muted text-xs">
-                  {isAdmin ? 'Cuenta admin' : `Cliente #${user?.cliente_id ?? user?.id ?? ''}`}
+                  {isAdmin ? 'Cuenta admin' : `${saludoSegunHora()}, ${user?.nombre || 'bienvenido/a'}`}
                 </span>
                 {isAdmin && (
                   <Link to="/admin" className="link-underline">
                     Admin
+                  </Link>
+                )}
+                {!isAdmin && user?.cliente_id && (
+                  <Link to="/mi-cuenta" className="link-underline">
+                    Mi cuenta
                   </Link>
                 )}
                 <button
@@ -85,7 +104,7 @@ export default function Navbar() {
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="hidden sm:inline link-underline">
+              <Link to={loginUrl} className="hidden sm:inline link-underline">
                 Iniciar sesión
               </Link>
             )}
@@ -121,9 +140,17 @@ export default function Navbar() {
           <div className="h-px bg-line my-1" />
           {isAuthenticated ? (
             <>
+              <span className="text-muted text-xs">
+                {isAdmin ? 'Cuenta admin' : `${saludoSegunHora()}, ${user?.nombre || 'bienvenido/a'}`}
+              </span>
               {isAdmin && (
                 <Link to="/admin" onClick={() => setMenuOpen(false)}>
                   Admin
+                </Link>
+              )}
+              {!isAdmin && user?.cliente_id && (
+                <Link to="/mi-cuenta" onClick={() => setMenuOpen(false)}>
+                  Mi cuenta
                 </Link>
               )}
               <button
@@ -138,7 +165,7 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <Link to="/login" onClick={() => setMenuOpen(false)}>
+            <Link to={loginUrl} onClick={() => setMenuOpen(false)}>
               Iniciar sesión
             </Link>
           )}

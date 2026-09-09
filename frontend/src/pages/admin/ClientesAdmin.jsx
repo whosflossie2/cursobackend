@@ -10,10 +10,11 @@ export default function ClientesAdmin() {
         { key: 'nombre', label: 'Nombre' },
         { key: 'email', label: 'Email' },
         { key: 'telefono', label: 'Teléfono' },
+        { key: 'direccion', label: 'Dirección' },
       ]}
       fields={[
         { name: 'nombre', label: 'Nombre', required: true },
-        { name: 'email', label: 'Email', type: 'email', required: true },
+        { name: 'email', label: 'Email', required: true },
         { name: 'telefono', label: 'Teléfono' },
         { name: 'direccion', label: 'Dirección' },
       ]}

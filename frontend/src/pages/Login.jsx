@@ -7,9 +7,10 @@ export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = searchParams.get('next') || '/';
+  const sesionExpirada = searchParams.get('sesion') === 'expirada';
 
   const [form, setForm] = useState({ email: '', password: '' });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(sesionExpirada ? 'Tu sesión expiró. Iniciá sesión de nuevo.' : null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -49,6 +50,9 @@ export default function Login() {
             onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
             className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
           />
+          <Link to="/recuperar-password" className="text-xs text-muted link-underline mt-1 inline-block">
+            ¿Olvidaste tu contraseña?
+          </Link>
         </div>
 
         {error && <p className="text-xs text-accent">{error}</p>}

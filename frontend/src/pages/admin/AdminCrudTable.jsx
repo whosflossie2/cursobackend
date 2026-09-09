@@ -11,7 +11,7 @@ import { Loader, EmptyState, ErrorState } from '../../components/State';
  *  - fields: [{ name, label, type, required?, options? }]  -> define el formulario
  *  - emptyItem: objeto con los valores por defecto del formulario
  */
-export default function AdminCrudTable({ title, api, columns, fields, emptyItem }) {
+export default function AdminCrudTable({ title, api, columns, fields, emptyItem, renderExtra }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
   const [editing, setEditing] = useState(null); // null = cerrado, {} = nuevo, {...} = editar
@@ -56,8 +56,10 @@ export default function AdminCrudTable({ title, api, columns, fields, emptyItem 
       closeModal();
       load();
     } catch (err) {
+      const data = err?.response?.data;
+      const backendMessage = typeof data === 'string' ? data : data?.message || data?.result;
       setFormError(
-        err?.response?.data?.message || 'No pudimos guardar. Revisá los campos y el endpoint del backend.'
+        backendMessage || 'No pudimos guardar. Revisá los campos y el endpoint del backend.'
       );
     } finally {
       setSaving(false);
@@ -131,8 +133,8 @@ export default function AdminCrudTable({ title, api, columns, fields, emptyItem 
 
       {editing !== null && (
         <div className="fixed inset-0 bg-ink/40 flex items-center justify-center p-5 z-50">
-          <div className="bg-surface max-w-md w-full p-6 border hairline">
-            <h2 className="font-display text-xl mb-5">
+          <div className="bg-surface max-w-md w-full max-h-[90vh] overflow-y-auto p-6 border hairline">
+            <h2 className="font-display text-xl mb-5 sticky -top-6 bg-surface pt-1 pb-2">
               {editing?.id ? 'Editar registro' : 'Nuevo registro'}
             </h2>
             <form onSubmit={handleSave} className="space-y-4">
@@ -177,6 +179,11 @@ export default function AdminCrudTable({ title, api, columns, fields, emptyItem 
               ))}
 
               {formError && <p className="text-xs text-accent">{formError}</p>}
+
+              {renderExtra && editing?.id && renderExtra(editing)}
+              {renderExtra && !editing?.id && (
+                <p className="text-xs text-muted pt-2">Guardá el registro primero para poder subir fotos.</p>
+              )}
 
               <div className="flex gap-3 pt-2">
                 <button

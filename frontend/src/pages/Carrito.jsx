@@ -28,32 +28,43 @@ export default function Carrito() {
       <h1 className="font-display text-3xl mb-8">Tu carrito</h1>
 
       <div className="divide-y hairline border-t border-b hairline">
-        {items.map((item) => (
-          <div key={item.id} className="flex gap-4 py-5 items-center">
-            <ProductImage src={item.imagen} alt={item.nombre} className="w-20 h-24 object-cover bg-surface" />
-            <div className="flex-1">
-              <p className="text-sm">{item.nombre}</p>
-              <p className="text-xs text-muted mt-1">{formatPrice(item.precio)}</p>
-            </div>
-            <div className="flex items-center border hairline">
-              <button className="px-2.5 py-1" onClick={() => updateQty(item.id, item.cantidad - 1)}>
-                −
+        {items.map((item) => {
+          const stockDisponible = typeof item.stock === 'number' ? item.stock : null;
+          const alcanzoElMaximo = stockDisponible !== null && item.cantidad >= stockDisponible;
+          return (
+            <div key={item.id} className="flex gap-4 py-5 items-center">
+              <ProductImage src={item.imagen} alt={item.nombre} className="w-20 h-24 object-cover bg-surface" />
+              <div className="flex-1">
+                <p className="text-sm">{item.nombre}</p>
+                <p className="text-xs text-muted mt-1">{formatPrice(item.precio)}</p>
+                {alcanzoElMaximo && (
+                  <p className="text-xs text-accent mt-1">Llegaste al stock disponible</p>
+                )}
+              </div>
+              <div className="flex items-center border hairline">
+                <button className="px-2.5 py-1" onClick={() => updateQty(item.id, item.cantidad - 1)}>
+                  −
+                </button>
+                <span className="px-3 text-sm">{item.cantidad}</span>
+                <button
+                  className="px-2.5 py-1 disabled:opacity-30 disabled:cursor-not-allowed"
+                  onClick={() => updateQty(item.id, item.cantidad + 1)}
+                  disabled={alcanzoElMaximo}
+                >
+                  +
+                </button>
+              </div>
+              <p className="text-sm w-20 text-right">{formatPrice(item.precio * item.cantidad)}</p>
+              <button
+                onClick={() => removeItem(item.id)}
+                className="text-muted hover:text-accent text-xs"
+                aria-label="Quitar"
+              >
+                ✕
               </button>
-              <span className="px-3 text-sm">{item.cantidad}</span>
-              <button className="px-2.5 py-1" onClick={() => updateQty(item.id, item.cantidad + 1)}>
-                +
-              </button>
             </div>
-            <p className="text-sm w-20 text-right">{formatPrice(item.precio * item.cantidad)}</p>
-            <button
-              onClick={() => removeItem(item.id)}
-              className="text-muted hover:text-accent text-xs"
-              aria-label="Quitar"
-            >
-              ✕
-            </button>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="flex justify-between items-center mt-8">

@@ -23,6 +23,7 @@ export default function EntradaMercaderiaAdmin() {
           render: (r) => productos.find((p) => p.id === r.producto_id)?.nombre ?? r.producto_id,
         },
         { key: 'cantidad', label: 'Cantidad' },
+        { key: 'costo', label: 'Costo' },
         { key: 'fecha', label: 'Fecha', render: (r) => (r.fecha ? new Date(r.fecha).toLocaleDateString('es-UY') : '—') },
       ]}
       fields={[
@@ -34,8 +35,10 @@ export default function EntradaMercaderiaAdmin() {
           options: productos.map((p) => ({ value: p.id, label: p.nombre })),
         },
         { name: 'cantidad', label: 'Cantidad', type: 'number', required: true },
+        { name: 'costo', label: 'Costo', type: 'number', required: true },
+        { name: 'fecha', label: 'Fecha', type: 'date', required: true },
       ]}
-      emptyItem={{ producto_id: '', cantidad: '' }}
+      emptyItem={{ producto_id: '', cantidad: '', costo: '', fecha: '' }}
     />
   );
 }

@@ -25,7 +25,9 @@ require("./controllers/categoriasControllers")(app);
 require("./controllers/paisesControllers")(app);
 require("./controllers/productosImagenesControllers")(app);
 require("./controllers/newsletterControllers")(app);
-
+require("./controllers/planesSuscripcionControllers")(app); 
+require("./controllers/suscripcionesControllers")(app);  
+require("./controllers/navItemsControllers")(app);
 
 app.listen(3000, function(){
     console.log("Servidor corriendo en el puerto 3000")

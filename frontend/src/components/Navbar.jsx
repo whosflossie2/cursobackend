@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { categoriasApi } from '../api/resources';
+import { categoriasApi, navItemsApi } from '../api/resources';
 
 // "Buenos días" antes de las 12, "Buenas tardes" hasta las 19, después
 // "Buenas noches". Así en vez de mostrarle a cualquiera cuántos clientes
@@ -16,6 +16,7 @@ function saludoSegunHora() {
 
 export default function Navbar() {
   const [categorias, setCategorias] = useState([]);
+  const [navItems, setNavItems] = useState([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const { count } = useCart();
@@ -44,42 +45,53 @@ export default function Navbar() {
       .catch(() => setCategorias([]));
   }, []);
 
+  useEffect(() => {
+    navItemsApi
+      .list()
+      .then((data) => setNavItems(Array.isArray(data) ? data : []))
+      .catch(() => setNavItems([]));
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 bg-bg/95 backdrop-blur border-b hairline">
       <div className="max-w-7xl mx-auto px-5">
-        <div className="flex items-center justify-between h-16">
-          <button
-            className="md:hidden text-sm tracking-wide"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-label="Abrir menú"
-          >
-            ☰
-          </button>
+        <div className="flex items-center justify-between h-16 gap-6">
+          <div className="flex items-center gap-8">
+            <button
+              className="md:hidden text-sm tracking-wide"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-label="Abrir menú"
+            >
+              ☰
+            </button>
 
-          <Link
-            to="/"
-            className="absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0 text-center"
-          >
-            <span className="font-display text-2xl tracking-wide block leading-none">TERRA</span>
-            <span className="block text-[9px] uppercase tracking-[0.2em] text-muted mt-0.5">
-              Cafés de origen
-            </span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-7 text-[13px] tracking-wide uppercase">
-            <Link to="/catalogo" className="link-underline">
-              Ver todo
+            <Link to="/" className="text-left leading-none">
+              <span className="font-display text-2xl tracking-wide block leading-none">TERRA</span>
+              <span className="hidden sm:block text-[9px] uppercase tracking-[0.2em] text-muted mt-0.5">
+                Cafés de origen
+              </span>
             </Link>
-            {categorias.slice(0, 5).map((c) => (
-              <Link key={c.id} to={`/catalogo?categoria=${c.id}`} className="link-underline">
-                {c.nombre}
-              </Link>
-            ))}
-          </nav>
 
-          <div className="flex items-center gap-4 text-sm">
+            <nav className="hidden md:flex items-center gap-6 text-[13px] tracking-wide uppercase">
+              <Link to="/catalogo" className="link-underline">
+                Ver todo
+              </Link>
+              {categorias.map((c) => (
+                <Link key={c.id} to={`/catalogo?categoria=${c.id}`} className="link-underline">
+                  {c.nombre}
+                </Link>
+              ))}
+              {navItems.map((n) => (
+                <Link key={n.id} to={n.url} className="link-underline">
+                  {n.nombre}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-5 text-sm">
             {isAuthenticated ? (
-              <div className="hidden sm:flex items-center gap-3">
+              <div className="hidden sm:flex items-center gap-4">
                 <span className="text-muted text-xs">
                   {isAdmin ? 'Cuenta admin' : `${saludoSegunHora()}, ${user?.nombre || 'bienvenido/a'}`}
                 </span>
@@ -89,33 +101,34 @@ export default function Navbar() {
                   </Link>
                 )}
                 {!isAdmin && user?.cliente_id && (
-                  <Link to="/mi-cuenta" className="link-underline">
+                  <Link
+                    to="/mi-cuenta"
+                    className="border border-ink/30 rounded-full px-4 py-1.5 text-[11px] uppercase tracking-widest hover:border-ink hover:bg-ink hover:text-bg transition"
+                  >
                     Mi cuenta
                   </Link>
                 )}
-                <button
-                  onClick={() => {
-                    logout();
-                    navigate('/');
-                  }}
-                  className="link-underline"
-                >
+                <button onClick={() => { logout(); navigate('/'); }} className="link-underline text-xs">
                   Salir
                 </button>
               </div>
             ) : (
-              <Link to={loginUrl} className="hidden sm:inline link-underline">
+              <Link
+                to={loginUrl}
+                className="hidden sm:inline-block border border-ink/30 rounded-full px-4 py-1.5 text-[11px] uppercase tracking-widest hover:border-ink hover:bg-ink hover:text-bg transition"
+              >
                 Iniciar sesión
               </Link>
             )}
-            <Link to="/carrito" className="relative">
-              <span aria-hidden className={`inline-block ${bump ? 'animate-cart-bump' : ''}`}>
+
+            <Link to="/carrito" className="relative flex items-center justify-center w-8 h-8">
+              <span aria-hidden className={`inline-block text-lg ${bump ? 'animate-cart-bump' : ''}`}>
                 🛍
               </span>
               <span className="sr-only">Carrito</span>
               {count > 0 && (
                 <span
-                  className={`absolute -top-2 -right-2 bg-accent text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center ${
+                  className={`absolute -top-1 -right-1 bg-accent text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center ${
                     bump ? 'animate-pop-in' : ''
                   }`}
                 >
@@ -135,6 +148,11 @@ export default function Navbar() {
           {categorias.map((c) => (
             <Link key={c.id} to={`/catalogo?categoria=${c.id}`} onClick={() => setMenuOpen(false)}>
               {c.nombre}
+            </Link>
+          ))}
+          {navItems.map((n) => (
+            <Link key={n.id} to={n.url} onClick={() => setMenuOpen(false)}>
+              {n.nombre}
             </Link>
           ))}
           <div className="h-px bg-line my-1" />

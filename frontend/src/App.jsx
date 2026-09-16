@@ -9,6 +9,8 @@ import Catalogo from './pages/Catalogo';
 import ProductoDetalle from './pages/ProductoDetalle';
 import Carrito from './pages/Carrito';
 import Checkout from './pages/Checkout';
+import Suscripciones from './pages/Suscripciones';
+import SuscripcionCheckout from './pages/SuscripcionCheckout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import RecuperarPassword from './pages/RecuperarPassword';
@@ -42,6 +44,15 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <Checkout />
+                  </RequireAuth>
+                }
+              />
+              <Route path="/suscripciones" element={<Suscripciones />} />
+              <Route
+                path="/suscripcion/:planId/checkout"
+                element={
+                  <RequireAuth>
+                    <SuscripcionCheckout />
                   </RequireAuth>
                 }
               />

@@ -18,35 +18,31 @@ export default function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-5 pt-10 md:pt-16">
-        <div className="relative bg-primary text-bg overflow-hidden">
-          <div className="grid md:grid-cols-2">
-            <div className="p-10 md:p-16 flex flex-col justify-center">
-              <span className="text-xs uppercase tracking-[0.2em] text-bg/70 mb-4">
-                Cafés de origen
-              </span>
-              <h1 className="font-display text-4xl md:text-5xl leading-tight mb-5">
-                Del cafetal a tu taza, sin escalas de más.
-              </h1>
-              <p className="text-bg/80 text-sm md:text-base max-w-sm mb-8">
-                Granos seleccionados directamente en finca, tostados en
-                pequeños lotes para conservar el perfil de cada origen.
-              </p>
-              <Link
-                to="/catalogo"
-                className="inline-block w-max bg-bg text-ink text-xs uppercase tracking-widest px-6 py-3 hover:opacity-90 transition"
-              >
-                Ver cafés
-              </Link>
-            </div>
-            <div className="hidden md:block relative min-h-[420px] bg-[#2C3529]">
-              <img
-                src="/hero-coffee.jpg"
-                alt="Granos de café recién tostados"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            </div>
+      <section className="max-w-7xl mx-auto px-5 pt-8 md:pt-10">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-4 border-b-[3px] border-blue-600">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-8">
+            <h1 className="font-display text-ink text-4xl md:text-6xl leading-tight tracking-tight max-w-xl">
+              el origen, sin atajos
+            </h1>
+            <p className="text-sm md:text-base text-muted max-w-xs">
+              Granos seleccionados en finca, tostados en pequeños lotes.
+            </p>
           </div>
+
+          <Link
+            to="/catalogo"
+            className="text-xs uppercase tracking-widest link-underline whitespace-nowrap"
+          >
+            Ver catálogo
+          </Link>
+        </div>
+
+        <div className="mt-8 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1638202507802-5a9cbc750b0a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            alt="Cafetal y granos de café de origen"
+            className="w-full h-[420px] md:h-[560px] object-cover"
+          />
         </div>
       </section>
 
@@ -86,6 +82,22 @@ export default function Home() {
         <div>
           <h3 className="font-display text-lg mb-2">Envíos a todo el país</h3>
           <p className="text-sm text-muted">Gratis en compras superiores a $3.000.</p>
+        </div>
+      </section>
+
+      {/* Split banner */}
+      <section className="max-w-7xl mx-auto px-5 mt-24 grid md:grid-cols-2">
+        <div className="bg-[#A6552F] flex items-center px-10 md:px-12 py-16 md:py-0 min-h-[240px] md:min-h-[380px]">
+          <h2 className="font-display text-bg text-2xl md:text-3xl tracking-wide uppercase max-w-xs">
+            Sabor limpio y equilibrado
+          </h2>
+        </div>
+        <div className="min-h-[240px] md:min-h-[380px]">
+          <img
+            src="https://images.unsplash.com/photo-1662559100586-59d3ca30a7e8?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            alt="Finca de café en la selva"
+            className="w-full h-full object-cover"
+          />
         </div>
       </section>
     </div>

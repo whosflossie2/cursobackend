@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const next = searchParams.get('next') || '/';
+
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -16,13 +19,15 @@ export default function Register() {
     try {
       // rol: 2 = cliente. register() ya hace login automáticamente después.
       await register({ ...form, rol: 2 });
-      navigate('/');
+      navigate(next);
     } catch (err) {
       setError(err?.response?.data?.message || 'No pudimos crear tu cuenta. Probá con otro email.');
     } finally {
       setLoading(false);
     }
   };
+
+  const loginUrl = next !== '/' ? `/login?next=${encodeURIComponent(next)}` : '/login';
 
   return (
     <div className="max-w-sm mx-auto px-5 py-20">
@@ -70,7 +75,7 @@ export default function Register() {
       </form>
       <p className="text-center text-xs text-muted mt-6">
         ¿Ya tenés cuenta?{' '}
-        <Link to="/login" className="link-underline text-ink">
+        <Link to={loginUrl} className="link-underline text-ink">
           Iniciá sesión
         </Link>
       </p>

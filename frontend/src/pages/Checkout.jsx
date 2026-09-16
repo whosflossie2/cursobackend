@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { ventasApi, clientesApi } from '../api/resources';
 import { formatPrice } from '../utils/format';
 import { DEPARTAMENTOS, calcularCostoEnvioEstimado, ENVIO_GRATIS_DESDE } from '../utils/envio';
+import CheckoutSteps from '../components/CheckoutSteps';
+import OrderSummary from '../components/OrderSummary';
+import MapaDireccion from '../components/MapaDireccion';
 
 const METODOS_PAGO = [
   { value: 'mercado_pago', label: 'Mercado Pago' },
@@ -16,6 +19,8 @@ export default function Checkout() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const [step, setStep] = useState('envio'); // 'envio' | 'pago'
+
   const [form, setForm] = useState({
     nombre: '',
     apellido: '',
@@ -24,6 +29,7 @@ export default function Checkout() {
     tipo_envio: 'domicilio', // 'domicilio' | 'retiro'
     departamento: '',
     ciudad: '',
+    direccion: '',
     numero: '',
     apartamento: '',
     metodo_pago: 'mercado_pago',
@@ -36,10 +42,8 @@ export default function Checkout() {
 
   const setCampo = (name, value) => setForm((f) => ({ ...f, [name]: value }));
 
-  // Precargamos nombre/email/teléfono desde la ficha del cliente, si ya
-  // los tiene cargados (así no los vuelve a tipear en cada compra). El
-  // apellido lo completa siempre, porque tu tabla "clientes" todavía no
-  // lo guarda por separado.
+  // Precargamos nombre/email/teléfono/dirección desde la ficha del cliente,
+  // si ya los tiene cargados (así no los vuelve a tipear en cada compra).
   useEffect(() => {
     if (!user?.cliente_id) return;
     clientesApi
@@ -52,6 +56,11 @@ export default function Checkout() {
           nombre: f.nombre || cliente.nombre || '',
           email: f.email || cliente.email || '',
           telefono: f.telefono || cliente.telefono || '',
+          departamento: f.departamento || cliente.departamento || '',
+          ciudad: f.ciudad || cliente.ciudad || '',
+          direccion: f.direccion || cliente.direccion || '',
+          numero: f.numero || cliente.numero || '',
+          apartamento: f.apartamento || cliente.apartamento || '',
         }));
       })
       .catch(() => {});
@@ -59,33 +68,38 @@ export default function Checkout() {
 
   const esDomicilio = form.tipo_envio === 'domicilio';
 
-  // Solo para mostrar una estimación mientras completa el formulario; el
-  // costo definitivo lo calcula y devuelve el backend.
+  // null = todavía no sabemos el costo (falta elegir departamento)
   const envioEstimado = useMemo(() => {
-    if (!esDomicilio) return 0; // retirar en el local siempre es gratis
+    if (!esDomicilio) return 0;
+    if (!form.departamento) return null;
     return calcularCostoEnvioEstimado(form.departamento, subtotal);
   }, [esDomicilio, form.departamento, subtotal]);
 
   const totalEstimado = subtotal + (envioEstimado || 0);
 
-  const validar = () => {
+  const validarEnvio = () => {
     if (!form.nombre || !form.apellido || !form.email || !form.telefono) {
       return 'Completá tus datos personales (nombre, apellido, email y teléfono).';
     }
-    if (esDomicilio && (!form.departamento || !form.ciudad || !form.numero)) {
-      return 'Completá departamento, ciudad y número para el envío a domicilio.';
+    if (esDomicilio && (!form.departamento || !form.ciudad || !form.direccion || !form.numero)) {
+      return 'Completá departamento, ciudad, dirección y número para el envío a domicilio.';
     }
     return null;
   };
 
-  const handleSubmit = async (e) => {
+  const irAPago = (e) => {
     e.preventDefault();
-    const mensajeError = validar();
+    const mensajeError = validarEnvio();
     if (mensajeError) {
       setError(mensajeError);
       return;
     }
+    setError(null);
+    setStep('pago');
+  };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setLoading(true);
     setError(null);
     try {
@@ -98,6 +112,7 @@ export default function Checkout() {
         tipo_envio: form.tipo_envio,
         departamento: esDomicilio ? form.departamento : undefined,
         ciudad: esDomicilio ? form.ciudad : undefined,
+        direccion: esDomicilio ? form.direccion : undefined,
         numero: esDomicilio ? form.numero : undefined,
         apartamento: esDomicilio ? form.apartamento : undefined,
         metodo_pago: form.metodo_pago,
@@ -154,194 +169,218 @@ export default function Checkout() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-12">
-      <h1 className="font-display text-2xl mb-8">Confirmar pedido</h1>
+    <div className="max-w-6xl mx-auto px-5 py-10">
+      <div className="flex items-center justify-between mb-8 pb-6 border-b hairline">
+        <h1 className="font-display text-2xl">{step === 'envio' ? 'Datos de contacto y envío' : 'Método de pago'}</h1>
+        <CheckoutSteps current={step} onStepClick={setStep} />
+      </div>
 
-      <form onSubmit={handleSubmit} className="space-y-10">
-        {/* 1. Datos personales */}
-        <section>
-          <h2 className="font-display text-lg mb-4">1. Datos personales</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs uppercase tracking-wide text-muted">Nombre</label>
-              <input
-                required
-                value={form.nombre}
-                onChange={(e) => setCampo('nombre', e.target.value)}
-                className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-              />
-            </div>
-            <div>
-              <label className="text-xs uppercase tracking-wide text-muted">Apellido</label>
-              <input
-                required
-                value={form.apellido}
-                onChange={(e) => setCampo('apellido', e.target.value)}
-                className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-              />
-            </div>
-            <div>
-              <label className="text-xs uppercase tracking-wide text-muted">Email</label>
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => setCampo('email', e.target.value)}
-                className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-              />
-            </div>
-            <div>
-              <label className="text-xs uppercase tracking-wide text-muted">Teléfono</label>
-              <input
-                type="tel"
-                required
-                value={form.telefono}
-                onChange={(e) => setCampo('telefono', e.target.value)}
-                className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-              />
-            </div>
-          </div>
-        </section>
+      <div className="grid md:grid-cols-3 gap-10">
+        {/* Left: form */}
+        <div className="md:col-span-2">
+          {step === 'envio' && (
+            <form onSubmit={irAPago} className="space-y-10">
+              <section>
+                <h2 className="font-display text-lg mb-4">Contacto</h2>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted">Nombre</label>
+                    <input
+                      required
+                      value={form.nombre}
+                      onChange={(e) => setCampo('nombre', e.target.value)}
+                      className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted">Apellido</label>
+                    <input
+                      required
+                      value={form.apellido}
+                      onChange={(e) => setCampo('apellido', e.target.value)}
+                      className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted">Email</label>
+                    <input
+                      type="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setCampo('email', e.target.value)}
+                      className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs uppercase tracking-wide text-muted">Teléfono</label>
+                    <input
+                      type="tel"
+                      required
+                      value={form.telefono}
+                      onChange={(e) => setCampo('telefono', e.target.value)}
+                      className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                    />
+                  </div>
+                </div>
+              </section>
 
-        {/* 2. Envío */}
-        <section>
-          <h2 className="font-display text-lg mb-4">2. Envío</h2>
-          <div className="space-y-2 mb-5">
-            <label className="flex items-center gap-3 border hairline px-4 py-3 cursor-pointer">
-              <input
-                type="radio"
-                name="tipo_envio"
-                checked={esDomicilio}
-                onChange={() => setCampo('tipo_envio', 'domicilio')}
-              />
-              <span className="text-sm flex-1">Envío a domicilio</span>
-              <span className="text-xs text-muted">
-                {subtotal >= ENVIO_GRATIS_DESDE ? 'Gratis' : 'Según departamento'}
-              </span>
-            </label>
-            <label className="flex items-center gap-3 border hairline px-4 py-3 cursor-pointer">
-              <input
-                type="radio"
-                name="tipo_envio"
-                checked={!esDomicilio}
-                onChange={() => setCampo('tipo_envio', 'retiro')}
-              />
-              <span className="text-sm flex-1">Retiro en el local</span>
-              <span className="text-xs text-muted">Gratis</span>
-            </label>
-          </div>
+              <section>
+                <h2 className="font-display text-lg mb-4">Envío</h2>
+                <div className="space-y-2 mb-5">
+                  <label className="flex items-center gap-3 border hairline px-4 py-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="tipo_envio"
+                      checked={esDomicilio}
+                      onChange={() => setCampo('tipo_envio', 'domicilio')}
+                    />
+                    <span className="text-sm flex-1">Envío a domicilio</span>
+                    <span className="text-xs text-muted">
+                      {subtotal >= ENVIO_GRATIS_DESDE ? 'Gratis' : 'Según departamento'}
+                    </span>
+                  </label>
+                  <label className="flex items-center gap-3 border hairline px-4 py-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="tipo_envio"
+                      checked={!esDomicilio}
+                      onChange={() => setCampo('tipo_envio', 'retiro')}
+                    />
+                    <span className="text-sm flex-1">Retiro en el local</span>
+                    <span className="text-xs text-muted">Gratis</span>
+                  </label>
+                </div>
 
-          {esDomicilio && (
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="sm:col-span-2">
-                <label className="text-xs uppercase tracking-wide text-muted">Departamento</label>
-                <select
-                  required
-                  value={form.departamento}
-                  onChange={(e) => setCampo('departamento', e.target.value)}
-                  className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-                >
-                  <option value="">Elegí un departamento…</option>
-                  {DEPARTAMENTOS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs uppercase tracking-wide text-muted">Ciudad</label>
-                <input
-                  required
-                  value={form.ciudad}
-                  onChange={(e) => setCampo('ciudad', e.target.value)}
-                  className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-                />
-              </div>
-              <div>
-                <label className="text-xs uppercase tracking-wide text-muted">Número</label>
-                <input
-                  required
-                  value={form.numero}
-                  onChange={(e) => setCampo('numero', e.target.value)}
-                  className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-                />
-              </div>
-              <div>
-                <label className="text-xs uppercase tracking-wide text-muted">Apartamento (opcional)</label>
-                <input
-                  value={form.apartamento}
-                  onChange={(e) => setCampo('apartamento', e.target.value)}
-                  className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
-                />
-              </div>
-              <p className="sm:col-span-2 text-xs text-muted">
-                Envío gratis en compras desde {formatPrice(ENVIO_GRATIS_DESDE)}.
-              </p>
-            </div>
+                {esDomicilio && (
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label className="text-xs uppercase tracking-wide text-muted">Departamento</label>
+                      <select
+                        required
+                        value={form.departamento}
+                        onChange={(e) => setCampo('departamento', e.target.value)}
+                        className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                      >
+                        <option value="">Elegí un departamento…</option>
+                        {DEPARTAMENTOS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-xs uppercase tracking-wide text-muted">Ciudad</label>
+                      <input
+                        required
+                        value={form.ciudad}
+                        onChange={(e) => setCampo('ciudad', e.target.value)}
+                        className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="text-xs uppercase tracking-wide text-muted">Dirección</label>
+                      <input
+                        required
+                        placeholder="Calle"
+                        value={form.direccion}
+                        onChange={(e) => setCampo('direccion', e.target.value)}
+                        className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs uppercase tracking-wide text-muted">Número</label>
+                      <input
+                        required
+                        value={form.numero}
+                        onChange={(e) => setCampo('numero', e.target.value)}
+                        className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs uppercase tracking-wide text-muted">Apartamento (opcional)</label>
+                      <input
+                        value={form.apartamento}
+                        onChange={(e) => setCampo('apartamento', e.target.value)}
+                        className="w-full bg-surface border hairline px-3 py-2 mt-1 text-sm"
+                      />
+                    </div>
+                    <p className="sm:col-span-2 text-xs text-muted">
+                      Envío gratis en compras desde {formatPrice(ENVIO_GRATIS_DESDE)}.
+                    </p>
+
+                    <MapaDireccion
+                      departamento={form.departamento}
+                      ciudad={form.ciudad}
+                      direccion={form.direccion}
+                      numero={form.numero}
+                    />
+                  </div>
+                )}
+              </section>
+
+              {error && <p className="text-xs text-accent">{error}</p>}
+
+              <button className="w-full bg-primary text-bg text-xs uppercase tracking-widest py-4 hover:opacity-90 transition">
+                Continuar a pago
+              </button>
+              <Link to="/carrito" className="block text-center text-xs uppercase tracking-wide link-underline">
+                ← Volver al carrito
+              </Link>
+            </form>
           )}
-        </section>
 
-        {/* 3. Pago */}
-        <section>
-          <h2 className="font-display text-lg mb-4">3. Pago</h2>
-          <div className="space-y-2">
-            {METODOS_PAGO.map((m) => (
-              <label key={m.value} className="flex items-center gap-3 border hairline px-4 py-3 cursor-pointer">
-                <input
-                  type="radio"
-                  name="metodo_pago"
-                  checked={form.metodo_pago === m.value}
-                  onChange={() => setCampo('metodo_pago', m.value)}
-                />
-                <span className="text-sm">{m.label}</span>
-              </label>
-            ))}
-          </div>
-          <p className="text-xs text-muted mt-3">
-            Todavía no procesamos el pago acá: al confirmar el pedido te vamos a enviar por email las
-            instrucciones para completarlo con el método que elijas.
-          </p>
-        </section>
+          {step === 'pago' && (
+            <form onSubmit={handleSubmit} className="space-y-10">
+              <section>
+                <h2 className="font-display text-lg mb-4">Método de pago</h2>
+                <div className="space-y-2">
+                  {METODOS_PAGO.map((m) => (
+                    <label key={m.value} className="flex items-center gap-3 border hairline px-4 py-3 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="metodo_pago"
+                        checked={form.metodo_pago === m.value}
+                        onChange={() => setCampo('metodo_pago', m.value)}
+                      />
+                      <span className="text-sm">{m.label}</span>
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-muted mt-3">
+                  Todavía no procesamos el pago acá: al confirmar el pedido te vamos a enviar por email las
+                  instrucciones para completarlo con el método que elijas.
+                </p>
+              </section>
 
-        {/* 4. Resumen */}
-        <section>
-          <h2 className="font-display text-lg mb-4">4. Resumen</h2>
-          <div className="divide-y hairline border-t border-b hairline text-sm mb-4">
-            {items.map((item) => (
-              <div key={item.id} className="flex justify-between py-3">
-                <span>
-                  {item.nombre} × {item.cantidad}
-                </span>
-                <span>{formatPrice(item.precio * item.cantidad)}</span>
-              </div>
-            ))}
-          </div>
-          <div className="text-sm space-y-1">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span>{formatPrice(subtotal)}</span>
-            </div>
-            <div className="flex justify-between text-muted">
-              <span>Envío</span>
-              <span>{envioEstimado === null ? '—' : envioEstimado === 0 ? 'Gratis' : formatPrice(envioEstimado)}</span>
-            </div>
-            <div className="flex justify-between font-display text-xl pt-2">
-              <span>Total</span>
-              <span>{formatPrice(totalEstimado)}</span>
-            </div>
-          </div>
-        </section>
+              {error && <p className="text-xs text-accent">{error}</p>}
 
-        {error && <p className="text-xs text-accent">{error}</p>}
+              <button
+                disabled={loading}
+                className="w-full bg-primary text-bg text-xs uppercase tracking-widest py-4 hover:opacity-90 transition disabled:opacity-50"
+              >
+                {loading ? 'Confirmando…' : 'Finalizar compra'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep('envio')}
+                className="block w-full text-center text-xs uppercase tracking-wide link-underline"
+              >
+                ← Volver a envío
+              </button>
+            </form>
+          )}
+        </div>
 
-        <button
-          disabled={loading}
-          className="w-full bg-primary text-bg text-xs uppercase tracking-widest py-4 hover:opacity-90 transition disabled:opacity-50"
-        >
-          {loading ? 'Confirmando…' : 'Confirmar pedido'}
-        </button>
-      </form>
+        {/* Right: order summary */}
+        <OrderSummary
+          items={items}
+          subtotal={subtotal}
+          envio={envioEstimado}
+          total={totalEstimado}
+          editHref="/carrito"
+        />
+      </div>
     </div>
   );
 }

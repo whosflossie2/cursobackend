@@ -1,6 +1,7 @@
 const verificarGet = require("./../middleware/verificarGet")
 const verificarToken = require("./../middleware/verificarToken")
 
+
 module.exports = function (app) {
 
     // Obtener todas las categorías (requiere estar logueado)

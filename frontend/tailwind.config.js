@@ -4,24 +4,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: '#FBF2E9',
-        surface: '#FDF8F2',
-        ink: '#3D4A3B',
-        muted: '#8FA085',
-        line: '#E9D9C8',
+        bg: '#FFFFFF',
+        surface: '#F4F4F2',
+        ink: '#111110',
+        muted: '#6B6B67',
+        line: '#E4E4E1',
         primary: {
-          DEFAULT: '#6E8566',
-          dark: '#4F614A',
+          DEFAULT: '#111110',
+          dark: '#000000',
         },
         accent: {
-          DEFAULT: '#F2B79C',
-          soft: '#FBDFCB',
+          DEFAULT: '#111110',
+          soft: '#EEEEEC',
         },
-        'warm-white': '#FFFBF6',
+        'warm-white': '#FFFFFF',
       },
       fontFamily: {
-        display: ['Fraunces', 'serif'],
-        sans: ['Work Sans', 'sans-serif'],
+        display: ['Archivo', 'sans-serif'],
+        sans: ['Inter', 'sans-serif'],
       },
       keyframes: {
         marquee: {

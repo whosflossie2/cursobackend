@@ -5,6 +5,7 @@ let verificarGet = require("./../middleware/verificarGet.js")*/
 
 const verificarToken = require("../middleware/verificarToken")
 
+
 module.exports = function (app) {
 
         // Creamos la ruta obtener todos los productos.

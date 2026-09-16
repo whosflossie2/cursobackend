@@ -27,6 +27,8 @@ export default function Login() {
     }
   };
 
+  const registerUrl = next !== '/' ? `/register?next=${encodeURIComponent(next)}` : '/register';
+
   return (
     <div className="max-w-sm mx-auto px-5 py-20">
       <h1 className="font-display text-3xl mb-8 text-center">Iniciar sesión</h1>
@@ -66,7 +68,7 @@ export default function Login() {
       </form>
       <p className="text-center text-xs text-muted mt-6">
         ¿No tenés cuenta?{' '}
-        <Link to="/register" className="link-underline text-ink">
+        <Link to={registerUrl} className="link-underline text-ink">
           Creá una
         </Link>
       </p>

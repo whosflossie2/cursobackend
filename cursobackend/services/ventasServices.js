@@ -134,8 +134,12 @@ const ventas = {
         // a $1 cambiando el body antes de mandarlo.
         let subtotal = 0
         let costoEnvio = 0
+        let descuento = 0
+        let cuponAplicado = null
         let total = 0
         let productosConfirmados = []
+        let productosQuedaronSinStock = []
+        let productosStockBajo = []
         let ventaId
 
         try {
@@ -149,7 +153,7 @@ const ventas = {
                 const productosConPrecioReal = []
                 for (const item of body.productos) {
                     const filas = await query(
-                        'SELECT nombre, stock, precio FROM productos WHERE id = ? FOR UPDATE',
+                        'SELECT nombre, stock, precio, stock_minimo, alerta_stock_bajo_enviada FROM productos WHERE id = ? FOR UPDATE',
                         [item.producto_id]
                     )
                     const producto = filas[0]
@@ -159,11 +163,15 @@ const ventas = {
                     if (producto.stock < item.cantidad) {
                         throw new Error(`Stock insuficiente de "${producto.nombre}" (quedan ${producto.stock})`)
                     }
+                    const stockRestante = Number(producto.stock) - Number(item.cantidad)
                     productosConPrecioReal.push({
                         producto_id: item.producto_id,
                         cantidad: item.cantidad,
                         precio: Number(producto.precio), // precio de la BASE, no del body
                         nombre: producto.nombre, // para mostrarlo en el email de confirmación
+                        stockRestante, // para avisar si queda en 0
+                        stockMinimo: Number(producto.stock_minimo ?? 5),
+                        alertaStockBajoEnviada: !!producto.alerta_stock_bajo_enviada,
                     })
                 }
 
@@ -173,19 +181,50 @@ const ventas = {
                     0
                 )
                 costoEnvio = body.tipo_envio === 'retiro' ? 0 : calcularCostoEnvio(body.departamento, subtotal)
-                total = subtotal + costoEnvio
+
+                // El cupón se revalida ACÁ, con el subtotal real recién
+                // calculado — nunca confiamos en el "descuento" que venga
+                // del body, por la misma razón que no confiamos en el
+                // precio de los productos.
+                if (body.cupon_codigo) {
+                    const cuponesServices = require('./cuponesServices')
+                    const validacion = await cuponesServices.validarCupon(body.cupon_codigo, subtotal)
+                    if (validacion.status !== 200 || !validacion.result?.valido) {
+                        throw new Error(validacion.result?.mensaje || 'El cupón ingresado no es válido')
+                    }
+                    cuponAplicado = validacion.result
+                    descuento = validacion.result.descuento
+                }
+
+                total = subtotal - descuento + costoEnvio
                 productosConfirmados = productosConPrecioReal
+                productosQuedaronSinStock = productosConPrecioReal.filter((item) => item.stockRestante <= 0)
+
+                // "Stock bajo": quedó por encima de 0 pero por debajo (o
+                // igual) del mínimo configurado, y todavía no le habíamos
+                // avisado al admin desde la última vez que se repuso. Lo
+                // marcamos ACÁ, dentro de la misma transacción, para que
+                // si dos ventas bajan el stock casi al mismo tiempo, el
+                // mail solo salga una vez (la segunda venta ya encuentra
+                // el flag en 1).
+                productosStockBajo = productosConPrecioReal.filter(
+                    (item) => item.stockRestante > 0 && item.stockRestante <= item.stockMinimo && !item.alertaStockBajoEnviada
+                )
+                for (const item of productosStockBajo) {
+                    await query('UPDATE productos SET alerta_stock_bajo_enviada = 1 WHERE id = ?', [item.producto_id])
+                }
 
                 // 2) Creamos la venta, arranca en estado "pendiente"
                 const resultadoVenta = await query(
                     `INSERT INTO ventas (
                         cliente_id, total, estado, departamento, costo_envio,
-                        tipo_envio, metodo_pago, nombre_cliente, apellido_cliente,
+                        tipo_envio, metodo_pago, cupon_codigo, descuento, nombre_cliente, apellido_cliente,
                         email_cliente, telefono_cliente, ciudad, numero, apartamento
-                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
                     [
                         body.cliente_id, total, 'pendiente', body.departamento || null, costoEnvio,
-                        body.tipo_envio, body.metodo_pago, body.nombre, body.apellido,
+                        body.tipo_envio, body.metodo_pago, cuponAplicado ? cuponAplicado.codigo : null, descuento,
+                        body.nombre, body.apellido,
                         body.email, body.telefono,
                         body.tipo_envio === 'domicilio' ? body.ciudad : null,
                         body.tipo_envio === 'domicilio' ? body.numero : null,
@@ -229,6 +268,8 @@ const ventas = {
                         productos: productosConfirmados,
                         subtotal,
                         costo_envio: costoEnvio,
+                        descuento,
+                        cupon_codigo: cuponAplicado ? cuponAplicado.codigo : null,
                         total,
                     })
                 }
@@ -237,9 +278,43 @@ const ventas = {
             }
         }
 
+        // Si algún producto quedó en 0 (o menos) después de esta venta, le
+        // avisamos al admin por mail. Igual que arriba, esto va DESPUÉS del
+        // commit y no debe romper la respuesta de la venta si falla.
+        if (productosQuedaronSinStock.length > 0) {
+            try {
+                const emailServices = require("../services/emailServices")
+                for (const item of productosQuedaronSinStock) {
+                    await emailServices.enviarCorreoSinStock({ id: item.producto_id, nombre: item.nombre })
+                }
+            } catch (error) {
+                console.log("No se pudo enviar el aviso de producto sin stock:", error.message)
+            }
+        }
+
+        // Idem para los que quedaron por debajo del mínimo pero sin llegar
+        // a 0 todavía ("stock bajo"). El flag que evita repetir este mail
+        // ya se guardó dentro de la transacción, arriba.
+        if (productosStockBajo.length > 0) {
+            try {
+                const emailServices = require("../services/emailServices")
+                for (const item of productosStockBajo) {
+                    await emailServices.enviarCorreoStockBajo({
+                        id: item.producto_id,
+                        nombre: item.nombre,
+                        stock: item.stockRestante,
+                        stock_minimo: item.stockMinimo,
+                    })
+                }
+            } catch (error) {
+                console.log("No se pudo enviar el aviso de stock bajo:", error.message)
+            }
+        }
+
         return {
             result: {
-                id: ventaId, subtotal, costo_envio: costoEnvio, total,
+                id: ventaId, subtotal, costo_envio: costoEnvio,
+                descuento, cupon_codigo: cuponAplicado ? cuponAplicado.codigo : null, total,
                 tipo_envio: body.tipo_envio, metodo_pago: body.metodo_pago,
                 mensaje: "Venta agregada correctamente",
             },

@@ -34,7 +34,18 @@ export default function ProductosAdmin() {
         { key: 'nombre', label: 'Nombre' },
         { key: 'categoria_id', label: 'Categoría', render: (r) => nombreCategoria(r.categoria_id) },
         { key: 'precio', label: 'Precio', render: (r) => formatPrice(r.precio) },
-        { key: 'stock', label: 'Stock' },
+        {
+          key: 'stock',
+          label: 'Stock',
+          render: (r) =>
+            Number(r.stock) <= Number(r.stock_minimo ?? 5) ? (
+              <span className="text-accent font-medium" title={`Mínimo configurado: ${r.stock_minimo ?? 5}`}>
+                {r.stock} ⚠️
+              </span>
+            ) : (
+              r.stock
+            ),
+        },
       ]}
       fields={[
         { name: 'nombre', label: 'Nombre', required: true },
@@ -53,6 +64,11 @@ export default function ProductosAdmin() {
         },
         { name: 'precio', label: 'Precio', type: 'number', required: true },
         { name: 'stock', label: 'Stock', type: 'number', required: true },
+        {
+          name: 'stock_minimo',
+          label: 'Avisar cuando quede menos de',
+          type: 'number',
+        },
 
         { name: 'origen', label: 'Origen (finca/región)' },
         { name: 'tipo', label: 'Tipo' },
@@ -78,6 +94,7 @@ export default function ProductosAdmin() {
         pais_id: '',
         precio: '',
         stock: '',
+        stock_minimo: 5,
         origen: '',
         tipo: '',
         proceso: '',

@@ -6,6 +6,8 @@ export default function OrderSummary({
   items,
   subtotal,
   envio,
+  descuento = 0,
+  cuponCodigo,
   total,
   editHref,
   title = 'Tu pedido',
@@ -44,6 +46,12 @@ export default function OrderSummary({
           <span>Subtotal</span>
           <span>{formatPrice(subtotal)}</span>
         </div>
+        {descuento > 0 && (
+          <div className="flex justify-between text-accent">
+            <span>Descuento {cuponCodigo ? `(${cuponCodigo})` : ''}</span>
+            <span>-{formatPrice(descuento)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-muted">
           <span>Envío</span>
           <span>

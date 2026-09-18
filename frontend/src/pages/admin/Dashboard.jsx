@@ -21,13 +21,15 @@ const COLOR_ESTADO = {
 
 function StatCard({ label, value, caption, to, warn }) {
   const contenido = (
-    <div className={`block border hairline p-6 bg-surface hover:bg-bg transition ${warn ? 'border-accent' : ''}`}>
+    <div className={`h-full flex flex-col border hairline p-6 bg-surface hover:bg-bg transition ${warn ? 'border-accent' : ''}`}>
       <p className="text-xs uppercase tracking-wide text-muted mb-2">{label}</p>
       <p className={`font-display text-3xl ${warn ? 'text-accent' : ''}`}>{value ?? '—'}</p>
-      {caption && <p className="text-xs text-muted mt-1">{caption}</p>}
+      {/* Renderizamos siempre esta línea (aunque no haya caption) para que
+          todas las tarjetas de la fila terminen con la misma altura. */}
+      <p className="text-xs text-muted mt-1">{caption || '\u00A0'}</p>
     </div>
   );
-  return to ? <Link to={to}>{contenido}</Link> : contenido;
+  return to ? <Link to={to} className="block h-full">{contenido}</Link> : contenido;
 }
 
 // Últimos n meses (incluye el actual), del más viejo al más nuevo.
@@ -123,8 +125,14 @@ export default function Dashboard() {
 
   const ventasDelMes = ventas ? ventas.filter((v) => esDelMesActual(v.fecha)) : [];
   const totalVentasMes = ventasDelMes.reduce((acc, v) => acc + Number(v.total ?? 0), 0);
+  // "Bajo stock": todavía queda algo, pero poco (0 < stock <= umbral).
   const productosBajoStock = productos
-    ? productos.filter((p) => Number(p.stock) <= UMBRAL_STOCK_BAJO)
+    ? productos.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= UMBRAL_STOCK_BAJO)
+    : [];
+
+  // "Sin stock": ya no queda nada (stock en 0 o menos).
+  const productosSinStock = productos
+    ? productos.filter((p) => Number(p.stock) <= 0)
     : [];
 
   const ventasRecientes = ventas
@@ -159,17 +167,24 @@ export default function Dashboard() {
 
       {!error && !cargando && (
         <>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-            <StatCard label="Ventas del mes" value={formatPrice(totalVentasMes)} caption="este mes" to="/admin/ventas" />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+            <StatCard label="Ventas" value={formatPrice(totalVentasMes)} caption="este mes" to="/admin/ventas" />
             <StatCard label="Pedidos" value={ventasDelMes.length} caption="este mes" to="/admin/ventas" />
-            <StatCard label="Clientes registrados" value={clientes?.length} caption="total" to="/admin/clientes" />
+            <StatCard label="Clientes" value={clientes?.length} caption="total" to="/admin/clientes" />
             <StatCard label="Productos" value={productos?.length} caption="total" to="/admin/productos" />
             <StatCard
               label="Bajo stock"
               value={productosBajoStock.length}
-              caption={`stock ≤ ${UMBRAL_STOCK_BAJO}`}
+              caption="productos"
               to="/admin/productos"
               warn={productosBajoStock.length > 0}
+            />
+            <StatCard
+              label="Sin stock"
+              value={productosSinStock.length}
+              caption="productos"
+              to="/admin/productos"
+              warn={productosSinStock.length > 0}
             />
           </div>
 
@@ -222,6 +237,20 @@ export default function Dashboard() {
 
             <GraficoVentasPorMes datos={datosGrafico} />
           </div>
+
+          {productosSinStock.length > 0 && (
+            <div className="border hairline bg-surface p-6 mt-6">
+              <h2 className="font-display text-lg mb-4">Productos sin stock</h2>
+              <ul className="text-sm divide-y hairline">
+                {productosSinStock.map((p) => (
+                  <li key={p.id} className="py-2 flex items-center justify-between">
+                    <span>{p.nombre}</span>
+                    <span className="text-accent text-xs uppercase tracking-wide">Sin stock</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {productosBajoStock.length > 0 && (
             <div className="border hairline bg-surface p-6 mt-6">

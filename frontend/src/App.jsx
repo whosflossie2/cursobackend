@@ -23,10 +23,16 @@ import AdminLayout from './pages/admin/AdminLayout';
 import Dashboard from './pages/admin/Dashboard';
 import ProductosAdmin from './pages/admin/ProductosAdmin';
 import CategoriasAdmin from './pages/admin/CategoriasAdmin';
+import NavItemsAdmin from  './pages/admin/NavItemsAdmin';
 import ClientesAdmin from './pages/admin/ClientesAdmin';
+import CuponesAdmin from './pages/admin/CuponesAdmin';
 import VentasAdmin from './pages/admin/VentasAdmin';
 import VentaDetalle from './pages/admin/VentaDetalle';
 import EntradaMercaderiaAdmin from './pages/admin/EntradaMercaderiaAdmin';
+import ReportesAdmin from './pages/admin/ReportesAdmin';
+import PlanesSuscripcionAdmin from './pages/admin/PlanesSuscripcionAdmin';
+import SuscripcionesAdmin from './pages/admin/SuscripcionesAdmin';
+import CajaAdmin from './pages/admin/CajaAdmin';
 
 export default function App() {
   return (
@@ -88,10 +94,16 @@ export default function App() {
                 <Route index element={<Dashboard />} />
                 <Route path="productos" element={<ProductosAdmin />} />
                 <Route path="categorias" element={<CategoriasAdmin />} />
+                <Route path="menu" element={<NavItemsAdmin />} />
                 <Route path="clientes" element={<ClientesAdmin />} />
+                <Route path="cupones" element={<CuponesAdmin />} />
                 <Route path="ventas" element={<VentasAdmin />} />
                 <Route path="ventas/:id" element={<VentaDetalle />} />
                 <Route path="entrada-mercaderia" element={<EntradaMercaderiaAdmin />} />
+                <Route path="reportes" element={<ReportesAdmin />} />
+                <Route path="planes-suscripcion" element={<PlanesSuscripcionAdmin />} />
+                <Route path="suscripciones" element={<SuscripcionesAdmin />} />
+                <Route path="caja" element={<CajaAdmin />} />
               </Route>
 
               <Route path="*" element={<NotFound />} />

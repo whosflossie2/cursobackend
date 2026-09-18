@@ -45,6 +45,14 @@ module.exports = function (app) {
         res.status(response.status).send(response.result)
     })
 
+    // Lo mismo, pero desde el admin y sobre CUALQUIER suscripción.
+    // Body: { id, estado }
+    app.put("/suscripciones/estado", verificarToken.verificar, verificarToken.admin, async function (req, res) {
+        const services = require("./../services/suscripcionesServices")
+        const response = await services.putEstadoSuscripcionAdmin(req.body)
+        res.status(response.status).send(response.result)
+    })
+
     app.delete("/suscripciones", verificarToken.verificar, verificarToken.admin, async function (req, res) {
         const services = require("./../services/suscripcionesServices")
         const response = await services.deleteSuscripcion(req.body)

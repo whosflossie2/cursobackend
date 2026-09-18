@@ -149,6 +149,24 @@ const suscripciones = {
         return response
     },
 
+    // Igual que arriba, pero para el admin: puede cambiar el estado de
+    // CUALQUIER suscripción (por ejemplo, si el cliente llama por teléfono
+    // a pedir que le pausen la entrega), sin el filtro por cliente_id.
+    async putEstadoSuscripcionAdmin(body) {
+        if (!ESTADOS_VALIDOS.includes(body.estado)) {
+            return { result: `Estado inválido. Debe ser uno de: ${ESTADOS_VALIDOS.join(', ')}`, status: 400 }
+        }
+        let sql = `UPDATE suscripciones SET estado = ? WHERE id = ?`
+        let resultado = await conn.query(sql, [body.estado, body.id])
+        let response = { result: "Suscripción actualizada", status: 202 }
+        if (resultado.code) {
+            response = { result: "Error en la consulta SQL", status: 400 }
+        } else if (resultado.affectedRows === 0) {
+            response = { result: "No se encontró esa suscripción", status: 404 }
+        }
+        return response
+    },
+
     async deleteSuscripcion(body) {
         let sql = `DELETE FROM suscripciones WHERE id = ?`
         let resultado = await conn.query(sql, [body.id])

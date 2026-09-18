@@ -49,10 +49,7 @@ export default function VentasAdmin() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl mb-2">Ventas</h1>
-      <p className="text-sm text-muted mb-6">
-        Las ventas se generan desde el checkout de la tienda. Tocá "Ver" para entrar al detalle de un pedido.
-      </p>
+      <h1 className="font-display text-2xl mb-6">Ventas</h1>
 
       {error && <ErrorState message="No pudimos cargar las ventas." />}
       {!error && ventas === null && <Loader />}

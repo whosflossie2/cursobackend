@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 16-09-2026 a las 01:58:38
+-- Tiempo de generación: 18-09-2026 a las 05:42:25
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.0.30
 
@@ -115,6 +115,34 @@ INSERT INTO `categorias` (`id`, `nombre`) VALUES
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `cierres_caja`
+--
+
+CREATE TABLE `cierres_caja` (
+  `id` int(11) NOT NULL,
+  `fecha` date NOT NULL,
+  `total_sistema` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_mercado_pago` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total_red_cobranza` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `pedidos` int(11) NOT NULL DEFAULT 0,
+  `efectivo_esperado` decimal(10,2) DEFAULT NULL,
+  `efectivo_contado` decimal(10,2) DEFAULT NULL,
+  `diferencia` decimal(10,2) DEFAULT NULL,
+  `observaciones` varchar(500) DEFAULT NULL,
+  `creado_en` datetime NOT NULL DEFAULT current_timestamp(),
+  `actualizado_en` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+--
+-- Volcado de datos para la tabla `cierres_caja`
+--
+
+INSERT INTO `cierres_caja` (`id`, `fecha`, `total_sistema`, `total_mercado_pago`, `total_red_cobranza`, `pedidos`, `efectivo_esperado`, `efectivo_contado`, `diferencia`, `observaciones`, `creado_en`, `actualizado_en`) VALUES
+(1, '2026-09-16', 3000.00, 0.00, 3000.00, 2, NULL, NULL, NULL, NULL, '2026-09-16 23:04:28', '2026-09-16 23:04:28');
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `clientes`
 --
 
@@ -161,7 +189,53 @@ INSERT INTO `clientes` (`id`, `nombre`, `email`, `direccion`, `telefono`, `activ
 (30, 'Luana', 'luanasteuy09@gmail.com', '', '', b'1'),
 (31, 'Nahuel', 'nahuelllllopez@gmail.com', '', '', b'1'),
 (32, 'Valentin', 'valentintcoffee@gmail.com', '', '', b'1'),
-(33, 'Florencia', 'floren1922@gmail.com', '', '', b'1');
+(33, 'Florencia', 'floren1922@gmail.com', '', '', b'1'),
+(34, 'Martin', 'martinpop@gmail.com', '', '', b'1'),
+(35, 'Florencia', '000florenciaf@gmail.com', '', '', b'1'),
+(36, 'Agustin', 'agusagus132@gmail.com', '', '', b'1');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `comprobantes`
+--
+
+CREATE TABLE `comprobantes` (
+  `id` int(11) NOT NULL,
+  `venta_id` int(11) NOT NULL,
+  `serie` varchar(10) NOT NULL DEFAULT 'A',
+  `numero` int(11) NOT NULL,
+  `fecha_emision` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+--
+-- Volcado de datos para la tabla `comprobantes`
+--
+
+INSERT INTO `comprobantes` (`id`, `venta_id`, `serie`, `numero`, `fecha_emision`) VALUES
+(1, 35, 'A', 1, '2026-09-16 21:46:11');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `cupones`
+--
+
+CREATE TABLE `cupones` (
+  `id` int(11) NOT NULL,
+  `codigo` varchar(50) NOT NULL,
+  `tipo_descuento` enum('porcentaje','monto_fijo') NOT NULL DEFAULT 'porcentaje',
+  `valor` decimal(10,2) NOT NULL,
+  `fecha_vencimiento` date DEFAULT NULL,
+  `activo` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+--
+-- Volcado de datos para la tabla `cupones`
+--
+
+INSERT INTO `cupones` (`id`, `codigo`, `tipo_descuento`, `valor`, `fecha_vencimiento`, `activo`) VALUES
+(1, 'BIENVENIDA10', 'porcentaje', 10.00, '2026-09-30', 1);
 
 -- --------------------------------------------------------
 
@@ -235,7 +309,15 @@ INSERT INTO `detalles_ventas` (`id`, `venta_id`, `producto_id`, `cantidad`, `pre
 (56, 32, 16, 1, 510.00),
 (57, 32, 18, 1, 510.00),
 (58, 32, 21, 1, 890.00),
-(59, 32, 7, 1, 300.00);
+(59, 32, 7, 1, 300.00),
+(60, 33, 17, 1, 510.00),
+(61, 33, 18, 1, 510.00),
+(62, 34, 5, 1, 290.00),
+(63, 34, 13, 1, 310.00),
+(64, 34, 18, 1, 510.00),
+(65, 35, 12, 1, 320.00),
+(66, 35, 13, 1, 310.00),
+(67, 35, 20, 1, 560.00);
 
 -- --------------------------------------------------------
 
@@ -246,6 +328,7 @@ INSERT INTO `detalles_ventas` (`id`, `venta_id`, `producto_id`, `cantidad`, `pre
 CREATE TABLE `entrada_mercaderia` (
   `id` int(11) NOT NULL,
   `producto_id` int(11) NOT NULL,
+  `proveedor` varchar(150) DEFAULT NULL,
   `fecha` date NOT NULL,
   `cantidad` int(11) NOT NULL,
   `costo` decimal(10,2) NOT NULL
@@ -255,8 +338,19 @@ CREATE TABLE `entrada_mercaderia` (
 -- Volcado de datos para la tabla `entrada_mercaderia`
 --
 
-INSERT INTO `entrada_mercaderia` (`id`, `producto_id`, `fecha`, `cantidad`, `costo`) VALUES
-(4, 10, '2026-09-08', 40, 540.00);
+INSERT INTO `entrada_mercaderia` (`id`, `producto_id`, `proveedor`, `fecha`, `cantidad`, `costo`) VALUES
+(4, 10, 'Distribuidora Ejemplo', '2026-09-08', 40, 540.00);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `florencia`
+--
+
+CREATE TABLE `florencia` (
+  `id` int(10) NOT NULL,
+  `contenido` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -319,6 +413,24 @@ CREATE TABLE `newsletter` (
 INSERT INTO `newsletter` (`id`, `email`, `fecha`) VALUES
 (1, '000florenciaf@gmail.com', '2026-09-08 22:43:40'),
 (2, 'losfuentesmendez@gmail.com', '2026-09-08 23:55:18');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `numeracion_comprobantes`
+--
+
+CREATE TABLE `numeracion_comprobantes` (
+  `serie` varchar(10) NOT NULL,
+  `ultimo_numero` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+
+--
+-- Volcado de datos para la tabla `numeracion_comprobantes`
+--
+
+INSERT INTO `numeracion_comprobantes` (`serie`, `ultimo_numero`) VALUES
+('A', 1);
 
 -- --------------------------------------------------------
 
@@ -402,6 +514,8 @@ CREATE TABLE `productos` (
   `nombre` varchar(50) NOT NULL,
   `precio` decimal(10,2) NOT NULL,
   `stock` int(10) NOT NULL,
+  `stock_minimo` int(11) NOT NULL DEFAULT 5,
+  `alerta_stock_bajo_enviada` tinyint(1) NOT NULL DEFAULT 0,
   `categoria_id` int(10) NOT NULL,
   `pais_id` int(3) NOT NULL,
   `imagen` varchar(500) DEFAULT NULL,
@@ -412,24 +526,24 @@ CREATE TABLE `productos` (
 -- Volcado de datos para la tabla `productos`
 --
 
-INSERT INTO `productos` (`id`, `nombre`, `precio`, `stock`, `categoria_id`, `pais_id`, `imagen`, `tipo_producto`) VALUES
-(3, 'Coffee QUERIDA Colombia', 250.00, 0, 1, 3, 'https://images.unsplash.com/photo-1775434336035-e52be4790dc1?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(5, 'Coffee QUERIDA Colombia ', 290.00, 5, 1, 3, 'https://images.unsplash.com/photo-1775434584302-7febda6cdbc3?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(6, 'Coffee QUERIDA Colombia', 300.00, 7, 1, 3, 'https://images.unsplash.com/photo-1775434817307-75065e190656?q=80&w=1322&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(7, 'Coffee QUERIDA Colombia', 300.00, 9, 1, 3, 'https://images.unsplash.com/photo-1775434840573-f97c95179e39?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(8, 'Mall Grab HONDURAS', 300.00, 0, 2, 29, 'https://images.unsplash.com/photo-1581314270153-22271bbac3d4?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(9, 'Mall Grab BRAZIL', 250.00, 8, 2, 30, 'https://images.unsplash.com/photo-1581314270167-d61244beb969?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(10, 'Mall Grab ETHIOPIA', 290.00, 9, 2, 31, 'https://images.unsplash.com/photo-1581314270359-92246ccad40e?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(11, 'Velvet', 280.00, 2, 3, 30, 'https://images.unsplash.com/photo-1581367925753-7e4e6490c08a?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(12, 'Banko Cotiti', 320.00, 5, 3, 31, 'https://images.unsplash.com/photo-1581367925718-3efb0b54d551?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(13, 'Tres de Caldas', 310.00, 5, 3, 3, 'https://images.unsplash.com/photo-1581367925714-3c4e4860a54e?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(14, 'Chania Estate', 305.00, 1, 3, 32, 'https://images.unsplash.com/photo-1581367925731-086c0f4983b3?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(15, 'Honey & Madagascar', 550.00, 29, 4, 1, 'https://images.unsplash.com/photo-1621971667209-ff90c4b92146?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(16, 'Pike Place', 510.00, 28, 4, 1, 'https://images.unsplash.com/photo-1621971866884-4459f3b116d6?q=80&w=736&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(17, 'Costa Rica', 510.00, 28, 4, 1, 'https://images.unsplash.com/photo-1621970387473-bf35d3194df7?q=80&w=736&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(18, 'Honey & Madagascar Vainilla', 510.00, 18, 4, 1, 'https://images.unsplash.com/photo-1621971742205-14c65a9097be?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(20, 'Cafetera Bialetti', 560.00, 1, 5, 11, 'https://images.unsplash.com/photo-1655389156484-cec191012d8e?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
-(21, 'MoccaMaster', 890.00, 1, 5, 5, 'https://images.unsplash.com/photo-1678224880435-2d6bbb30eb0a?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe');
+INSERT INTO `productos` (`id`, `nombre`, `precio`, `stock`, `stock_minimo`, `alerta_stock_bajo_enviada`, `categoria_id`, `pais_id`, `imagen`, `tipo_producto`) VALUES
+(3, 'Coffee QUERIDA Colombia', 250.00, 0, 5, 0, 1, 3, 'https://images.unsplash.com/photo-1775434336035-e52be4790dc1?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(5, 'Coffee QUERIDA Colombia ', 290.00, 4, 5, 0, 1, 3, 'https://images.unsplash.com/photo-1775434584302-7febda6cdbc3?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(6, 'Coffee QUERIDA Colombia', 300.00, 7, 5, 0, 1, 3, 'https://images.unsplash.com/photo-1775434817307-75065e190656?q=80&w=1322&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(7, 'Coffee QUERIDA Colombia', 300.00, 9, 5, 0, 1, 3, 'https://images.unsplash.com/photo-1775434840573-f97c95179e39?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(8, 'Mall Grab HONDURAS', 300.00, 0, 5, 0, 2, 29, 'https://images.unsplash.com/photo-1581314270153-22271bbac3d4?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(9, 'Mall Grab BRAZIL', 250.00, 8, 5, 0, 2, 30, 'https://images.unsplash.com/photo-1581314270167-d61244beb969?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(10, 'Mall Grab ETHIOPIA', 290.00, 9, 5, 0, 2, 31, 'https://images.unsplash.com/photo-1581314270359-92246ccad40e?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(11, 'Velvet', 280.00, 2, 5, 0, 3, 30, 'https://images.unsplash.com/photo-1581367925753-7e4e6490c08a?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(12, 'Banko Cotiti', 320.00, 4, 5, 1, 3, 31, 'https://images.unsplash.com/photo-1581367925718-3efb0b54d551?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(13, 'Tres de Caldas', 310.00, 3, 5, 1, 3, 3, 'https://images.unsplash.com/photo-1581367925714-3c4e4860a54e?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(14, 'Chania Estate', 305.00, 1, 5, 0, 3, 32, 'https://images.unsplash.com/photo-1581367925731-086c0f4983b3?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(15, 'Honey & Madagascar', 550.00, 29, 5, 0, 4, 1, 'https://images.unsplash.com/photo-1621971667209-ff90c4b92146?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(16, 'Pike Place', 510.00, 28, 5, 0, 4, 1, 'https://images.unsplash.com/photo-1621971866884-4459f3b116d6?q=80&w=736&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(17, 'Costa Rica', 510.00, 27, 5, 0, 4, 1, 'https://images.unsplash.com/photo-1621970387473-bf35d3194df7?q=80&w=736&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(18, 'Honey & Madagascar Vainilla', 510.00, 16, 5, 0, 4, 1, 'https://images.unsplash.com/photo-1621971742205-14c65a9097be?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(20, 'Cafetera Bialetti', 560.00, 0, 5, 0, 5, 11, 'https://images.unsplash.com/photo-1655389156484-cec191012d8e?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe'),
+(21, 'MoccaMaster', 890.00, 1, 5, 0, 5, 5, 'https://images.unsplash.com/photo-1678224880435-2d6bbb30eb0a?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', 'cafe');
 
 -- --------------------------------------------------------
 
@@ -541,7 +655,10 @@ INSERT INTO `users` (`id`, `name`, `email`, `password_hash`, `rol`, `cliente_id`
 (30, 'Luana', 'luanasteuy09@gmail.com', '$2b$10$AiToGcI3oKYw66K2oi8cLuHl5WLWc4jjod2P9QoHC.b5U5K86tRc6', 2, 30, NULL, NULL),
 (31, 'Nahuel', 'nahuelllllopez@gmail.com', '$2b$10$iOCnMdALwFl.1wTSjNAlsuw1E.HzUiA9AwLpocqeX5atFXj2SaEuW', 2, 31, NULL, NULL),
 (32, 'Valentin', 'valentintcoffee@gmail.com', '$2b$10$p6uR20.JSDfk/EvcpS0kHu9VTbZAAVdBUUiKGwUyfy5D6FcKCE6T6', 2, 32, NULL, NULL),
-(33, 'Florencia', 'floren1922@gmail.com', '$2b$10$tS4JVBpZpCKwba84VB2nVu70DxSB4n89ApTtJOthK87MG5vUkSv22', 2, 33, NULL, NULL);
+(33, 'Florencia', 'floren1922@gmail.com', '$2b$10$tS4JVBpZpCKwba84VB2nVu70DxSB4n89ApTtJOthK87MG5vUkSv22', 2, 33, NULL, NULL),
+(34, 'Martin', 'martinpop@gmail.com', '$2b$10$KU0LhR039n8Vf0dNX.YEPukE.CTjiKY5utUsqPevZHhoeIWLYf4fu', 2, 34, NULL, NULL),
+(35, 'Florencia', '000florenciaf@gmail.com', '$2b$10$9zVgnoXLoyUjiPwrqHUM2eVu2mLdJZIKGLZyw8yKfKtAIZaf5SEC2', 2, 35, NULL, NULL),
+(36, 'Agustin', 'agusagus132@gmail.com', '$2b$10$FO1GMKdy5dDD22xTLV8cYutYCcd6mmL9oqYvnEDa29t1hekE078U6', 2, 36, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -573,6 +690,8 @@ CREATE TABLE `ventas` (
   `costo_envio` decimal(10,2) NOT NULL DEFAULT 0.00,
   `tipo_envio` enum('domicilio','retiro') NOT NULL DEFAULT 'domicilio',
   `metodo_pago` enum('mercado_pago','red_cobranza') NOT NULL DEFAULT 'mercado_pago',
+  `cupon_codigo` varchar(50) DEFAULT NULL,
+  `descuento` decimal(10,2) NOT NULL DEFAULT 0.00,
   `nombre_cliente` varchar(100) DEFAULT NULL,
   `apellido_cliente` varchar(100) DEFAULT NULL,
   `email_cliente` varchar(150) DEFAULT NULL,
@@ -586,38 +705,41 @@ CREATE TABLE `ventas` (
 -- Volcado de datos para la tabla `ventas`
 --
 
-INSERT INTO `ventas` (`id`, `cliente_id`, `fecha`, `total`, `estado`, `departamento`, `costo_envio`, `tipo_envio`, `metodo_pago`, `nombre_cliente`, `apellido_cliente`, `email_cliente`, `telefono_cliente`, `ciudad`, `numero`, `apartamento`) VALUES
-(1, 1, '2026-08-16', 1500.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(2, 1, '2026-08-16', 1198.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(3, 1, '2026-09-01', 1198.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(4, 1, '0000-00-00', 1298.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(5, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(6, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(7, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(8, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(9, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(10, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(11, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(12, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(13, 1, '2026-09-01', 1358.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(15, 15, '2026-09-08', 600.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(16, 16, '2026-09-08', 840.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(17, 17, '2026-09-08', 250.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(18, 18, '2026-09-08', 290.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(19, 19, '2026-09-08', 540.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(20, 20, '2026-09-08', 540.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(21, 20, '2026-09-08', 540.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(22, 21, '2026-09-08', 1130.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(23, 20, '2026-09-08', 3135.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(24, 23, '2026-09-08', 3319.00, 'pendiente', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(25, 24, '2026-09-09', 1440.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(26, 25, '2026-09-09', 3580.00, 'enviado', 'Montevideo', 0.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(27, 26, '2026-09-09', 1370.00, 'preparando', 'Colonia', 350.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(28, 27, '2026-09-09', 1190.00, 'entregado', 'Salto', 350.00, 'domicilio', 'mercado_pago', NULL, NULL, NULL, NULL, NULL, NULL, NULL),
-(29, 28, '2026-09-09', 2015.00, 'pagado', 'Treinta y Tres', 350.00, 'domicilio', 'red_cobranza', 'German', 'Pereira', 'germanper7@gmail.com', '0987525363', 'Treinta y Tres', '33000', NULL),
-(30, 29, '2026-09-10', 1190.00, 'cancelado', 'Treinta y Tres', 350.00, 'domicilio', 'mercado_pago', 'Florencia', 'Fuentes', 'florenciamdz@gmail.com', '098622468', 'Treinta y Tres', '381', NULL),
-(31, 30, '2026-09-15', 890.00, 'pendiente', 'Artigas', 350.00, 'domicilio', 'red_cobranza', 'Luana', 'Ramirez', 'luanasteuy09@gmail.com', '098543987', 'Artigas', '909', NULL),
-(32, 31, '2026-09-15', 2560.00, 'pendiente', 'Salto', 350.00, 'domicilio', 'mercado_pago', 'Nahuel', 'Lopez', 'nahuelllllopez@gmail.com', '123456789', 'Salto', '531', NULL);
+INSERT INTO `ventas` (`id`, `cliente_id`, `fecha`, `total`, `estado`, `departamento`, `costo_envio`, `tipo_envio`, `metodo_pago`, `cupon_codigo`, `descuento`, `nombre_cliente`, `apellido_cliente`, `email_cliente`, `telefono_cliente`, `ciudad`, `numero`, `apartamento`) VALUES
+(1, 1, '2026-08-16', 1500.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(2, 1, '2026-08-16', 1198.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(3, 1, '2026-09-01', 1198.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(4, 1, '0000-00-00', 1298.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(5, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(6, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(7, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(8, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(9, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(10, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(11, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(12, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(13, 1, '2026-09-01', 1358.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(15, 15, '2026-09-08', 600.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(16, 16, '2026-09-08', 840.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(17, 17, '2026-09-08', 250.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(18, 18, '2026-09-08', 290.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(19, 19, '2026-09-08', 540.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(20, 20, '2026-09-08', 540.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(21, 20, '2026-09-08', 540.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(22, 21, '2026-09-08', 1130.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(23, 20, '2026-09-08', 3135.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(24, 23, '2026-09-08', 3319.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(25, 24, '2026-09-09', 1440.00, 'entregado', NULL, 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(26, 25, '2026-09-09', 3580.00, 'entregado', 'Montevideo', 0.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(27, 26, '2026-09-09', 1370.00, 'entregado', 'Colonia', 350.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(28, 27, '2026-09-09', 1190.00, 'entregado', 'Salto', 350.00, 'domicilio', 'mercado_pago', NULL, 0.00, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+(29, 28, '2026-09-09', 2015.00, 'entregado', 'Treinta y Tres', 350.00, 'domicilio', 'red_cobranza', NULL, 0.00, 'German', 'Pereira', 'germanper7@gmail.com', '0987525363', 'Treinta y Tres', '33000', NULL),
+(30, 29, '2026-09-10', 1190.00, 'entregado', 'Treinta y Tres', 350.00, 'domicilio', 'mercado_pago', NULL, 0.00, 'Florencia', 'Fuentes', 'florenciamdz@gmail.com', '098622468', 'Treinta y Tres', '381', NULL),
+(31, 30, '2026-09-15', 890.00, 'entregado', 'Artigas', 350.00, 'domicilio', 'red_cobranza', NULL, 0.00, 'Luana', 'Ramirez', 'luanasteuy09@gmail.com', '098543987', 'Artigas', '909', NULL),
+(32, 31, '2026-09-15', 2560.00, 'entregado', 'Salto', 350.00, 'domicilio', 'mercado_pago', NULL, 0.00, 'Nahuel', 'Lopez', 'nahuelllllopez@gmail.com', '123456789', 'Salto', '531', NULL),
+(33, 34, '2026-09-15', 1170.00, 'entregado', 'Montevideo', 150.00, 'domicilio', 'red_cobranza', NULL, 0.00, 'Martin', 'Lopez', 'martinpop@gmail.com', '098532758', 'Montevideo', '1870', NULL),
+(34, 35, '2026-09-16', 1460.00, 'pendiente', 'Treinta y Tres', 350.00, 'domicilio', 'red_cobranza', NULL, 0.00, 'Florencia', 'Fuentes', '000florenciaf@gmail.com', '098622468', 'Treinta y Tres', '381', NULL),
+(35, 36, '2026-09-16', 1540.00, 'entregado', 'Maldonado', 350.00, 'domicilio', 'red_cobranza', NULL, 0.00, 'Agustin', 'Ramirez', 'agusagus132@gmail.com', '098345678', 'Punta del Este', '13', NULL);
 
 --
 -- Índices para tablas volcadas
@@ -644,10 +766,32 @@ ALTER TABLE `categorias`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indices de la tabla `cierres_caja`
+--
+ALTER TABLE `cierres_caja`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_cierre_fecha` (`fecha`);
+
+--
 -- Indices de la tabla `clientes`
 --
 ALTER TABLE `clientes`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indices de la tabla `comprobantes`
+--
+ALTER TABLE `comprobantes`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_comprobante_venta` (`venta_id`),
+  ADD UNIQUE KEY `uq_comprobante_serie_numero` (`serie`,`numero`);
+
+--
+-- Indices de la tabla `cupones`
+--
+ALTER TABLE `cupones`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `codigo` (`codigo`);
 
 --
 -- Indices de la tabla `detalles_ventas`
@@ -662,7 +806,14 @@ ALTER TABLE `detalles_ventas`
 --
 ALTER TABLE `entrada_mercaderia`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `producto_id` (`producto_id`);
+  ADD KEY `producto_id` (`producto_id`),
+  ADD KEY `idx_proveedor` (`proveedor`);
+
+--
+-- Indices de la tabla `florencia`
+--
+ALTER TABLE `florencia`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indices de la tabla `imagenes`
@@ -682,6 +833,12 @@ ALTER TABLE `nav_items`
 ALTER TABLE `newsletter`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Indices de la tabla `numeracion_comprobantes`
+--
+ALTER TABLE `numeracion_comprobantes`
+  ADD PRIMARY KEY (`serie`);
 
 --
 -- Indices de la tabla `paises`
@@ -745,7 +902,8 @@ ALTER TABLE `usuarios`
 --
 ALTER TABLE `ventas`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `cliente_id` (`cliente_id`);
+  ADD KEY `cliente_id` (`cliente_id`),
+  ADD KEY `idx_fecha` (`fecha`);
 
 --
 -- AUTO_INCREMENT de las tablas volcadas
@@ -770,22 +928,46 @@ ALTER TABLE `categorias`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
+-- AUTO_INCREMENT de la tabla `cierres_caja`
+--
+ALTER TABLE `cierres_caja`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT de la tabla `clientes`
 --
 ALTER TABLE `clientes`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+
+--
+-- AUTO_INCREMENT de la tabla `comprobantes`
+--
+ALTER TABLE `comprobantes`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de la tabla `cupones`
+--
+ALTER TABLE `cupones`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT de la tabla `detalles_ventas`
 --
 ALTER TABLE `detalles_ventas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=60;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=68;
 
 --
 -- AUTO_INCREMENT de la tabla `entrada_mercaderia`
 --
 ALTER TABLE `entrada_mercaderia`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT de la tabla `florencia`
+--
+ALTER TABLE `florencia`
+  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT de la tabla `imagenes`
@@ -845,7 +1027,7 @@ ALTER TABLE `suscripciones`
 -- AUTO_INCREMENT de la tabla `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
 
 --
 -- AUTO_INCREMENT de la tabla `usuarios`
@@ -857,7 +1039,7 @@ ALTER TABLE `usuarios`
 -- AUTO_INCREMENT de la tabla `ventas`
 --
 ALTER TABLE `ventas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- Restricciones para tablas volcadas

@@ -59,6 +59,7 @@ const emails = {
                 </table>
                 <p style="text-align:right;font-size:18px;margin-top:16px;">
                     Subtotal: ${formatoPrecio(venta.subtotal ?? venta.total)}<br>
+                    ${venta.descuento ? `Descuento (${venta.cupon_codigo}): -${formatoPrecio(venta.descuento)}<br>` : ''}
                     Envío: ${venta.costo_envio ? formatoPrecio(venta.costo_envio) : 'Gratis'}<br>
                     <b>Total: ${formatoPrecio(venta.total)}</b>
                 </p>
@@ -95,6 +96,63 @@ const emails = {
             console.log('Aviso de nuevo suscriptor enviado')
         } catch (error) {
             console.log('No se pudo enviar el aviso de nuevo suscriptor:', error.message)
+        }
+    },
+
+    // Le avisa al admin que un producto está por quedarse sin stock (bajó
+    // de "stock_minimo" pero todavía no llegó a 0). La idea es que le dé
+    // tiempo a reponer antes de que se corte la venta del todo.
+    async enviarCorreoStockBajo(producto) {
+        const destinoAdmin = process.env.ADMIN_EMAIL || process.env.EMAIL_USER
+        try {
+            await transporter.sendMail({
+                from: `"TERRA" <${process.env.EMAIL_USER}>`,
+                to: destinoAdmin,
+                subject: `Quedan pocas unidades: ${producto.nombre} - TERRA`,
+                html: `
+                    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;">
+                        <h2 style="margin-bottom:0;">Stock bajo</h2>
+                        <p style="color:#555;">
+                            Al producto <b>${producto.nombre}</b>
+                            ${producto.id ? `(ID ${producto.id})` : ''}
+                            le quedan <b>${producto.stock}</b> unidades
+                            (el mínimo configurado es ${producto.stock_minimo}).
+                        </p>
+                        <p style="color:#888;font-size:12px;">Convendría cargar una entrada de mercadería pronto para no quedarte sin stock.</p>
+                    </div>
+                `,
+            })
+            console.log('Aviso de stock bajo enviado:', producto.nombre)
+        } catch (error) {
+            console.log('No se pudo enviar el aviso de stock bajo:', error.message)
+        }
+    },
+
+    // Le avisa al admin que un producto se quedó sin stock (stock <= 0).
+    // Se llama tanto desde una venta (cuando el descuento de stock lo deja
+    // en 0) como desde la edición manual de un producto en el panel.
+    async enviarCorreoSinStock(producto) {
+        const destinoAdmin = process.env.ADMIN_EMAIL || process.env.EMAIL_USER
+        try {
+            await transporter.sendMail({
+                from: `"TERRA" <${process.env.EMAIL_USER}>`,
+                to: destinoAdmin,
+                subject: `Sin stock: ${producto.nombre} - TERRA`,
+                html: `
+                    <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;">
+                        <h2 style="margin-bottom:0;">Producto sin stock</h2>
+                        <p style="color:#555;">
+                            El producto <b>${producto.nombre}</b>
+                            ${producto.id ? `(ID ${producto.id})` : ''}
+                            se quedó sin stock.
+                        </p>
+                        <p style="color:#888;font-size:12px;">Convendría reponerlo o sacarlo de la tienda mientras tanto.</p>
+                    </div>
+                `,
+            })
+            console.log('Aviso de producto sin stock enviado:', producto.nombre)
+        } catch (error) {
+            console.log('No se pudo enviar el aviso de sin stock:', error.message)
         }
     },
 

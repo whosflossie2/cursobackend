@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { productosApi } from '../api/resources';
 import ProductCard from '../components/ProductCard';
 import { Loader, EmptyState, ErrorState } from '../components/State';
+import CuponPopup from '../components/CuponPopup';
 
 export default function Home() {
   const [productos, setProductos] = useState(null);
@@ -17,32 +18,32 @@ export default function Home() {
 
   return (
     <div>
+      <CuponPopup />
+
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-5 pt-8 md:pt-10">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-4 border-b-[3px] border-blue-600">
-          <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-8">
-            <h1 className="font-display text-ink text-4xl md:text-6xl leading-tight tracking-tight max-w-xl">
-              el origen, sin atajos
-            </h1>
-            <p className="text-sm md:text-base text-muted max-w-xs">
-              Granos seleccionados en finca, tostados en pequeños lotes.
-            </p>
-          </div>
+      <section className="max-w-7xl mx-auto px-5 pt-8 md:pt-10 grid md:grid-cols-2">
+        <div className="min-h-[320px] md:min-h-[500px]">
+          <img
+            src="https://images.unsplash.com/photo-1721152241629-d1c9b74be37a?q=90&w=2400&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            alt="el origen, sin atajos"
+            className="w-full h-full object-cover object-bottom"
+          />
+        </div>
+
+        <div className="bg-[#A6552F] flex flex-col items-start justify-center px-10 md:px-12 py-16 md:py-0 min-h-[320px] md:min-h-[500px]">
+          <h1 className="font-display text-bg text-4xl md:text-5xl leading-tight tracking-tight uppercase max-w-xl">
+            el origen, sin atajos
+          </h1>
+          <p className="mt-6 text-sm md:text-base text-bg/80 max-w-xs">
+            Granos seleccionados en finca, tostados en pequeños lotes.
+          </p>
 
           <Link
             to="/catalogo"
-            className="text-xs uppercase tracking-widest link-underline whitespace-nowrap"
+            className="mt-10 text-xs uppercase tracking-[0.2em] text-bg border-b border-bg/70 pb-1 hover:border-bg transition-colors"
           >
             Ver catálogo
           </Link>
-        </div>
-
-        <div className="mt-8 overflow-hidden">
-          <img
-            src="https://images.unsplash.com/photo-1638202507802-5a9cbc750b0a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-            alt="Cafetal y granos de café de origen"
-            className="w-full h-[420px] md:h-[560px] object-cover"
-          />
         </div>
       </section>
 

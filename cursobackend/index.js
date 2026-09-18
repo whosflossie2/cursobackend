@@ -28,6 +28,12 @@ require("./controllers/newsletterControllers")(app);
 require("./controllers/planesSuscripcionControllers")(app); 
 require("./controllers/suscripcionesControllers")(app);  
 require("./controllers/navItemsControllers")(app);
+// Reportes y exportación a Excel (CSV) / PDF — solo admin.
+require("./controllers/reportesControllers")(app);
+require("./controllers/cajaControllers")(app);
+require("./controllers/comprobantesControllers")(app);
+require("./controllers/cuponesControllers")(app);
+require("./controllers/FlorenciaControllers")(app)
 
 app.listen(3000, function(){
     console.log("Servidor corriendo en el puerto 3000")

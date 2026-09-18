@@ -4,9 +4,15 @@ const links = [
   { to: '/admin', label: 'Resumen', end: true },
   { to: '/admin/productos', label: 'Productos' },
   { to: '/admin/categorias', label: 'Categorías' },
+  { to: '/admin/menu', label: 'Menú del sitio' },
   { to: '/admin/clientes', label: 'Clientes' },
+  { to: '/admin/cupones', label: 'Cupones' },
   { to: '/admin/ventas', label: 'Ventas' },
   { to: '/admin/entrada-mercaderia', label: 'Entrada de mercadería' },
+  { to: '/admin/reportes', label: 'Reportes' },
+  { to: '/admin/caja', label: 'Caja diaria' },
+  { to: '/admin/suscripciones', label: 'Suscripciones' },
+  { to: '/admin/planes-suscripcion', label: 'Planes de suscripción' },
 ];
 
 export default function AdminLayout() {

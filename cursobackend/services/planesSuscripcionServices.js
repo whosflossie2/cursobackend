@@ -2,6 +2,15 @@ const conn = require('../config/conn.js')
 
 const FRECUENCIAS_VALIDAS = ['semanal', 'quincenal', 'mensual']
 
+// El formulario del admin manda "activo" como texto ('0'/'1'/'true'/'false',
+// según el navegador), no como un booleano real. Number(...) interpreta
+// todas esas variantes razonablemente: Number(false) = 0, Number('0') = 0,
+// Number('1') = 1, Number(true) = 1. Si no viene nada, por defecto activo.
+function activoComoNumero(valor) {
+    if (valor === undefined || valor === null || valor === '') return 1
+    return Number(valor) === 0 || valor === 'false' ? 0 : 1
+}
+
 const planesSuscripcion = {
 
     // Público: solo los planes activos, para mostrar en /suscripciones
@@ -58,7 +67,7 @@ const planesSuscripcion = {
             body.frecuencia,
             body.gramos,
             body.precio,
-            body.activo === false ? 0 : 1,
+            activoComoNumero(body.activo),
         ])
         let response = { result: "Plan creado correctamente", status: 201 }
         if (resultado.code) {
@@ -80,7 +89,7 @@ const planesSuscripcion = {
                     WHERE id = ?`
         let resultado = await conn.query(sql, [
             body.nombre, body.descripcion || null, body.frecuencia,
-            body.gramos, body.precio, body.activo === false ? 0 : 1, body.id,
+            body.gramos, body.precio, activoComoNumero(body.activo), body.id,
         ])
         let response = { result: "Plan modificado correctamente", status: 202 }
         if (resultado.code) {

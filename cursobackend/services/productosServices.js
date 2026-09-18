@@ -101,9 +101,9 @@ const productos = {
         try {
             const productoId = await conn.transaction(async (query) => {
                 const resultado = await query(
-                    `INSERT INTO productos (nombre, precio, stock, categoria_id, pais_id, imagen)
-                     VALUES (?,?,?,?,?,?)`,
-                    [n(body.nombre), n(body.precio), n(body.stock), n(body.categoria_id), n(body.pais_id), n(body.imagen)]
+                    `INSERT INTO productos (nombre, precio, stock, stock_minimo, categoria_id, pais_id, imagen)
+                     VALUES (?,?,?,?,?,?,?)`,
+                    [n(body.nombre), n(body.precio), n(body.stock), body.stock_minimo === undefined || body.stock_minimo === '' ? 5 : n(body.stock_minimo), n(body.categoria_id), n(body.pais_id), n(body.imagen)]
                 )
                 const nuevoId = resultado.insertId
 
@@ -140,8 +140,8 @@ const productos = {
         try {
             await conn.transaction(async (query) => {
                 await query(
-                    `UPDATE productos SET nombre = ?, precio = ?, stock = ?, categoria_id = ?, pais_id = ?, imagen = ? WHERE id = ?`,
-                    [n(body.nombre), n(body.precio), n(body.stock), n(body.categoria_id), n(body.pais_id), n(body.imagen), body.id]
+                    `UPDATE productos SET nombre = ?, precio = ?, stock = ?, stock_minimo = ?, categoria_id = ?, pais_id = ?, imagen = ? WHERE id = ?`,
+                    [n(body.nombre), n(body.precio), n(body.stock), body.stock_minimo === undefined || body.stock_minimo === '' ? 5 : n(body.stock_minimo), n(body.categoria_id), n(body.pais_id), n(body.imagen), body.id]
                 )
 
                 const resultadoCafe = await query(
@@ -168,6 +168,43 @@ const productos = {
                     )
                 }
             })
+
+            // Si desde el panel dejaron el stock en 0 (o menos), avisamos
+            // por mail. Va después de que el UPDATE ya se guardó, y si el
+            // envío falla no afecta la respuesta de "modificado".
+            if (Number(body.stock) <= 0) {
+                try {
+                    const emailServices = require("../services/emailServices")
+                    await emailServices.enviarCorreoSinStock({ id: body.id, nombre: body.nombre })
+                } catch (error) {
+                    console.log("No se pudo enviar el aviso de producto sin stock:", error.message)
+                }
+            } else {
+                // Si el stock quedó por debajo (o igual) del mínimo, pero
+                // sin llegar a 0, avisamos "stock bajo" — salvo que ya se
+                // lo hayamos avisado antes y siga bajo (no repetimos en
+                // cada edición). Si el admin subió el stock manualmente
+                // por encima del mínimo, reseteamos el flag para que el
+                // próximo aviso vuelva a salir si baja de nuevo.
+                const stockMinimo = body.stock_minimo === undefined || body.stock_minimo === '' ? 5 : Number(body.stock_minimo)
+                try {
+                    if (Number(body.stock) <= stockMinimo) {
+                        const filas = await conn.query('SELECT alerta_stock_bajo_enviada FROM productos WHERE id = ?', [body.id])
+                        const yaAvisado = filas[0]?.alerta_stock_bajo_enviada
+                        if (!yaAvisado) {
+                            await conn.query('UPDATE productos SET alerta_stock_bajo_enviada = 1 WHERE id = ?', [body.id])
+                            const emailServices = require("../services/emailServices")
+                            await emailServices.enviarCorreoStockBajo({
+                                id: body.id, nombre: body.nombre, stock: body.stock, stock_minimo: stockMinimo,
+                            })
+                        }
+                    } else {
+                        await conn.query('UPDATE productos SET alerta_stock_bajo_enviada = 0 WHERE id = ?', [body.id])
+                    }
+                } catch (error) {
+                    console.log("No se pudo procesar el aviso de stock bajo:", error.message)
+                }
+            }
 
             return { result: "Producto modificado correctamente", status: 202 }
         } catch (error) {

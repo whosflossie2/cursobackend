@@ -90,8 +90,14 @@ export default function MiPedidoDetalle() {
       <div className="text-sm space-y-1 ml-auto max-w-xs">
         <div className="flex justify-between">
           <span className="text-muted">Subtotal</span>
-          <span>{formatPrice((pedido.total ?? 0) - (pedido.costo_envio ?? 0))}</span>
+          <span>{formatPrice((pedido.total ?? 0) - (pedido.costo_envio ?? 0) + (pedido.descuento ?? 0))}</span>
         </div>
+        {pedido.descuento > 0 && (
+          <div className="flex justify-between">
+            <span className="text-muted">Descuento {pedido.cupon_codigo ? `(${pedido.cupon_codigo})` : ''}</span>
+            <span>-{formatPrice(pedido.descuento)}</span>
+          </div>
+        )}
         <div className="flex justify-between">
           <span className="text-muted">Envío</span>
           <span>{pedido.costo_envio ? formatPrice(pedido.costo_envio) : 'Gratis'}</span>

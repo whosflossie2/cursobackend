@@ -20,6 +20,8 @@ export default function VentaDetalle() {
   const [venta, setVenta] = useState(null);
   const [error, setError] = useState(null);
   const [actualizando, setActualizando] = useState(false);
+  const [comprobante, setComprobante] = useState(null);
+  const [generandoComprobante, setGenerandoComprobante] = useState(false);
 
   const cargar = () => {
     ventasApi
@@ -31,6 +33,10 @@ export default function VentaDetalle() {
         setVenta(v ?? null);
       })
       .catch(() => setError(true));
+    ventasApi
+      .getComprobante(id)
+      .then((data) => setComprobante(data))
+      .catch(() => setComprobante(null)); // todavía no tiene, no es un error
   };
 
   useEffect(() => {
@@ -48,6 +54,23 @@ export default function VentaDetalle() {
       alert('No se pudo actualizar el estado. Probá de nuevo.');
     } finally {
       setActualizando(false);
+    }
+  };
+
+  const descargarComprobante = async () => {
+    setGenerandoComprobante(true);
+    try {
+      // Genera el comprobante si todavía no existe (idempotente) y baja
+      // directo el PDF, así el botón funciona igual la primera vez que
+      // en las siguientes.
+      const nuevo = comprobante || (await ventasApi.generarComprobante(venta.id));
+      setComprobante(nuevo);
+      const numero = `${nuevo.serie}-${String(nuevo.numero).padStart(6, '0')}`;
+      await ventasApi.descargarComprobantePdf(venta.id, numero);
+    } catch (err) {
+      alert('No se pudo generar el comprobante. Probá de nuevo.');
+    } finally {
+      setGenerandoComprobante(false);
     }
   };
 
@@ -85,6 +108,29 @@ export default function VentaDetalle() {
         {venta.departamento && <p className="text-sm text-muted mt-1">Envío a: {venta.departamento}</p>}
       </div>
 
+      <div className="border hairline p-5 mb-8 flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="text-xs uppercase tracking-wide text-muted mb-1">Comprobante</h2>
+          {comprobante ? (
+            <p className="text-sm">
+              Recibo N.º {comprobante.serie}-{String(comprobante.numero).padStart(6, '0')}
+            </p>
+          ) : (
+            <p className="text-sm text-muted">Todavía no se generó un comprobante para este pedido.</p>
+          )}
+          <p className="text-xs text-muted mt-1">
+            Es un recibo interno numerado, no un comprobante fiscal electrónico (CFE) ante la DGI.
+          </p>
+        </div>
+        <button
+          onClick={descargarComprobante}
+          disabled={generandoComprobante}
+          className="border hairline px-4 py-2 text-xs uppercase tracking-wide hover:bg-surface disabled:opacity-50"
+        >
+          {generandoComprobante ? 'Generando…' : comprobante ? 'Descargar PDF' : 'Generar comprobante'}
+        </button>
+      </div>
+
       <h2 className="text-xs uppercase tracking-wide text-muted mb-3">Productos</h2>
       <div className="divide-y hairline border-t border-b hairline text-sm mb-6">
         {productos.length === 0 && <p className="py-3 text-muted">No hay detalle de productos para este pedido.</p>}
@@ -101,8 +147,14 @@ export default function VentaDetalle() {
       <div className="text-sm space-y-1 mb-2 ml-auto max-w-xs">
         <div className="flex justify-between">
           <span className="text-muted">Subtotal</span>
-          <span>{formatPrice((venta.total ?? 0) - (venta.costo_envio ?? 0))}</span>
+          <span>{formatPrice((venta.total ?? 0) - (venta.costo_envio ?? 0) + (venta.descuento ?? 0))}</span>
         </div>
+        {venta.descuento > 0 && (
+          <div className="flex justify-between">
+            <span className="text-muted">Descuento {venta.cupon_codigo ? `(${venta.cupon_codigo})` : ''}</span>
+            <span>-{formatPrice(venta.descuento)}</span>
+          </div>
+        )}
         <div className="flex justify-between">
           <span className="text-muted">Envío</span>
           <span>{venta.costo_envio ? formatPrice(venta.costo_envio) : 'Gratis'}</span>

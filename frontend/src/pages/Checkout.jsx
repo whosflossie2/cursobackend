@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { ventasApi, clientesApi } from '../api/resources';
+import { ventasApi, clientesApi, cuponesApi } from '../api/resources';
 import { formatPrice } from '../utils/format';
 import { DEPARTAMENTOS, calcularCostoEnvioEstimado, ENVIO_GRATIS_DESDE } from '../utils/envio';
 import CheckoutSteps from '../components/CheckoutSteps';
@@ -40,6 +40,11 @@ export default function Checkout() {
   const [ok, setOk] = useState(false);
   const [confirmacion, setConfirmacion] = useState(null);
 
+  const [cuponInput, setCuponInput] = useState('');
+  const [cupon, setCupon] = useState(null); // { codigo, descuento, mensaje } una vez validado
+  const [cuponError, setCuponError] = useState(null);
+  const [validandoCupon, setValidandoCupon] = useState(false);
+
   const setCampo = (name, value) => setForm((f) => ({ ...f, [name]: value }));
 
   // Precargamos nombre/email/teléfono/dirección desde la ficha del cliente,
@@ -75,7 +80,36 @@ export default function Checkout() {
     return calcularCostoEnvioEstimado(form.departamento, subtotal);
   }, [esDomicilio, form.departamento, subtotal]);
 
-  const totalEstimado = subtotal + (envioEstimado || 0);
+  const descuento = cupon?.descuento || 0;
+  const totalEstimado = subtotal - descuento + (envioEstimado || 0);
+
+  const aplicarCupon = async (e) => {
+    e.preventDefault();
+    if (!cuponInput.trim()) return;
+    setValidandoCupon(true);
+    setCuponError(null);
+    try {
+      const data = await cuponesApi.validar(cuponInput.trim(), subtotal);
+      if (data?.valido) {
+        setCupon(data);
+        setCuponError(null);
+      } else {
+        setCupon(null);
+        setCuponError(data?.mensaje || 'Ese cupón no es válido.');
+      }
+    } catch {
+      setCupon(null);
+      setCuponError('No pudimos validar el cupón. Probá de nuevo.');
+    } finally {
+      setValidandoCupon(false);
+    }
+  };
+
+  const quitarCupon = () => {
+    setCupon(null);
+    setCuponInput('');
+    setCuponError(null);
+  };
 
   const validarEnvio = () => {
     if (!form.nombre || !form.apellido || !form.email || !form.telefono) {
@@ -116,6 +150,7 @@ export default function Checkout() {
         numero: esDomicilio ? form.numero : undefined,
         apartamento: esDomicilio ? form.apartamento : undefined,
         metodo_pago: form.metodo_pago,
+        cupon_codigo: cupon?.codigo,
         productos: items.map((item) => ({
           producto_id: item.id,
           cantidad: item.cantidad,
@@ -127,6 +162,9 @@ export default function Checkout() {
       setConfirmacion(data);
       clearCart();
       setOk(true);
+      if (data?.cupon_codigo) {
+        localStorage.setItem('cuponPopupUsado', 'true');
+      }
     } catch (err) {
       setError(
         (typeof err?.response?.data === 'string' ? err.response.data : null) ||
@@ -147,6 +185,12 @@ export default function Checkout() {
         {confirmacion && (
           <div className="text-sm text-muted mb-6 space-y-1">
             <p>Subtotal: {formatPrice(confirmacion.subtotal)}</p>
+            {confirmacion.descuento > 0 && (
+              <p>
+                Descuento {confirmacion.cupon_codigo ? `(${confirmacion.cupon_codigo})` : ''}: -
+                {formatPrice(confirmacion.descuento)}
+              </p>
+            )}
             <p>Envío: {confirmacion.costo_envio ? formatPrice(confirmacion.costo_envio) : 'Gratis'}</p>
             <p className="font-display text-lg text-ink">Total: {formatPrice(confirmacion.total)}</p>
           </div>
@@ -373,13 +417,51 @@ export default function Checkout() {
         </div>
 
         {/* Right: order summary */}
-        <OrderSummary
-          items={items}
-          subtotal={subtotal}
-          envio={envioEstimado}
-          total={totalEstimado}
-          editHref="/carrito"
-        />
+        <div>
+          <div className="bg-surface px-6 pt-6 -mb-px">
+            <label className="text-xs uppercase tracking-wide text-muted">Código de descuento</label>
+            {cupon ? (
+              <div className="mt-1 flex items-center justify-between bg-bg border hairline px-3 py-2">
+                <span className="text-sm">
+                  {cupon.codigo} <span className="text-accent">aplicado</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={quitarCupon}
+                  className="text-xs uppercase tracking-wide link-underline"
+                >
+                  Quitar
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={aplicarCupon} className="mt-1 flex gap-2">
+                <input
+                  value={cuponInput}
+                  onChange={(e) => setCuponInput(e.target.value)}
+                  placeholder="Ej: BIENVENIDA10"
+                  className="flex-1 bg-bg border hairline px-3 py-2 text-sm uppercase"
+                />
+                <button
+                  disabled={validandoCupon}
+                  className="bg-primary text-bg text-xs uppercase tracking-wide px-4 disabled:opacity-50"
+                >
+                  {validandoCupon ? '...' : 'Aplicar'}
+                </button>
+              </form>
+            )}
+            {cuponError && <p className="text-xs text-accent mt-2">{cuponError}</p>}
+          </div>
+
+          <OrderSummary
+            items={items}
+            subtotal={subtotal}
+            envio={envioEstimado}
+            descuento={descuento}
+            cuponCodigo={cupon?.codigo}
+            total={totalEstimado}
+            editHref="/carrito"
+          />
+        </div>
       </div>
     </div>
   );

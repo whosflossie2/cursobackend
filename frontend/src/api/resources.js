@@ -38,6 +38,12 @@ export const ventasApi = {
   remove: (id) => client.delete('/ventas', { data: { id } }).then((r) => r.data),
   misPedidos: () => client.get('/mis-pedidos').then((r) => r.data),
   miPedido: (id) => client.get(`/mis-pedidos/${id}`).then((r) => r.data),
+  // Comprobante interno (recibo con numeración correlativa). OJO: no es
+  // facturación electrónica fiscal (CFE) ante la DGI — ver INSTRUCCIONES.
+  generarComprobante: (id) => client.post(`/ventas/${id}/comprobante`).then((r) => r.data),
+  getComprobante: (id) => client.get(`/ventas/${id}/comprobante`).then((r) => r.data),
+  descargarComprobantePdf: (id, numero) =>
+    descargarArchivo(`/ventas/${id}/comprobante/pdf`, {}, `comprobante-${numero || id}.pdf`),
 };
 
 // ---------- Detalles de venta ----------
@@ -76,6 +82,18 @@ export const productosImagenesApi = {
       .then((r) => r.data);
   },
   remove: (id) => client.delete('/productosImagenes', { data: { id } }).then((r) => r.data),
+};
+
+// ---------- Cupones ----------
+// list/get/create/update/remove -> admin (crear, editar, desactivar).
+// validar -> lo usa el checkout, body: { codigo, subtotal }
+export const cuponesApi = {
+  list: () => client.get('/cupones').then((r) => r.data),
+  get: (id) => client.get(`/cupones/${id}`).then((r) => r.data),
+  create: (data) => client.post('/cupones', data).then((r) => r.data),
+  update: (id, data) => client.put('/cupones', { ...data, id }).then((r) => r.data),
+  remove: (id) => client.delete('/cupones', { data: { id } }).then((r) => r.data),
+  validar: (codigo, subtotal) => client.post('/cupones/validar', { codigo, subtotal }).then((r) => r.data),
 };
 
 // ---------- Newsletter (club) ----------
@@ -130,4 +148,57 @@ export const suscripcionesApi = {
   updateEstado: (id, estado) => client.put('/mis-suscripciones/estado', { id, estado }).then((r) => r.data),
   list: () => client.get('/suscripciones').then((r) => r.data),
   remove: (id) => client.delete('/suscripciones', { data: { id } }).then((r) => r.data),
+  // Admin: cambia el estado de CUALQUIER suscripción (ej: el cliente
+  // llama por teléfono a pedir que le pausen la entrega).
+  updateEstadoAdmin: (id, estado) => client.put('/suscripciones/estado', { id, estado }).then((r) => r.data),
+};
+
+// ---------- Reportes / exportación ----------
+// Los endpoints /export devuelven un archivo (CSV o PDF), no JSON: por eso
+// pedimos responseType 'blob' y después lo bajamos creando un <a> temporal.
+// Usamos el cliente de axios (y no un link directo) porque estas rutas son
+// de admin y necesitan el header Authorization con el token.
+async function descargarArchivo(url, params, nombreArchivo) {
+  const respuesta = await client.get(url, { params, responseType: 'blob' });
+  const urlTemporal = URL.createObjectURL(respuesta.data);
+  const enlace = document.createElement('a');
+  enlace.href = urlTemporal;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(urlTemporal);
+}
+
+export const reportesApi = {
+  // { desde, hasta, estado? } -> { resumen, ventas, productos }
+  ventas: (params) => client.get('/reportes/ventas', { params }).then((r) => r.data),
+  // Distribuidores cargados en entrada de mercadería
+  proveedores: () => client.get('/reportes/proveedores').then((r) => r.data),
+  // { proveedor, desde, hasta } -> { resumen, productos }
+  porProveedor: (params) => client.get('/reportes/proveedor', { params }).then((r) => r.data),
+
+  // formato: 'xlsx' (Excel de verdad) | 'pdf' | 'csv'
+  exportarVentas: (params, formato) =>
+    descargarArchivo(
+      '/reportes/ventas/export',
+      { ...params, formato },
+      `ventas-${params.desde}-a-${params.hasta}.${formato}`
+    ),
+
+  exportarProveedor: (params, formato) =>
+    descargarArchivo(
+      '/reportes/proveedor/export',
+      { ...params, formato },
+      `ventas-${params.proveedor}-${params.desde}-a-${params.hasta}.${formato}`
+    ),
+};
+
+// ---------- Caja diaria / cierre de caja ----------
+export const cajaApi = {
+  // { fecha } -> { fecha, pedidos, total_mercado_pago, total_red_cobranza, total_sistema, cierre }
+  resumen: (fecha) => client.get('/caja/resumen', { params: { fecha } }).then((r) => r.data),
+  cierres: () => client.get('/caja/cierres').then((r) => r.data),
+  // { fecha, efectivo_esperado, efectivo_contado, observaciones }
+  guardarCierre: (data) => client.post('/caja/cierre', data).then((r) => r.data),
 };

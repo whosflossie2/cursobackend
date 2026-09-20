@@ -25,9 +25,9 @@ export default function Carrito() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-5 py-10">
-      <div className="flex items-center justify-between mb-8 pb-6 border-b hairline">
-        <h1 className="font-display text-2xl">Tu carrito</h1>
+    <div className="max-w-6xl mx-auto px-5 pt-8 pb-16 md:pt-12">
+      <div className="flex items-center justify-between mb-10 pb-6 border-b hairline">
+        <h1 className="font-display text-3xl md:text-4xl tracking-tight">Tu carrito</h1>
         <CheckoutSteps current="carrito" />
       </div>
 

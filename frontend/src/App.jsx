@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { CartUIProvider } from './context/CartUIContext';
 import SiteLayout from './components/SiteLayout';
 import { RequireAuth, RequireAdmin } from './components/ProtectedRoute';
 
@@ -30,14 +31,21 @@ import VentasAdmin from './pages/admin/VentasAdmin';
 import VentaDetalle from './pages/admin/VentaDetalle';
 import EntradaMercaderiaAdmin from './pages/admin/EntradaMercaderiaAdmin';
 import ReportesAdmin from './pages/admin/ReportesAdmin';
-import PlanesSuscripcionAdmin from './pages/admin/PlanesSuscripcionAdmin';
-import SuscripcionesAdmin from './pages/admin/SuscripcionesAdmin';
-import CajaAdmin from './pages/admin/CajaAdmin';
+// OJO: el archivo real se llama "planesSuscripcionAdmin.jsx" (p minúscula).
+// En Windows/Mac (filesystem case-insensitive) el import con P mayúscula
+// funciona igual, pero en Linux/CI (case-sensitive) rompe el build. Se
+// corrige el import para que funcione en cualquier entorno.
+import PlanesSuscripcionAdmin from './pages/admin/planesSuscripcionAdmin';
+// Mismo caso que planesSuscripcionAdmin: nombres de archivo reales en
+// minúscula inicial, corregidos para que el build funcione en Linux/CI.
+import SuscripcionesAdmin from './pages/admin/suscripcionesAdmin';
+import CajaAdmin from './pages/admin/cajaAdmin';
 
 export default function App() {
   return (
     <AuthProvider>
       <CartProvider>
+        <CartUIProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<SiteLayout />}>
@@ -110,6 +118,7 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+        </CartUIProvider>
       </CartProvider>
     </AuthProvider>
   );

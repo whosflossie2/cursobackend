@@ -1,80 +1,66 @@
-import { useState } from "react";
-import { newsletterApi } from "../api/resources";
+import { Link } from 'react-router-dom';
+import Newsletter from './Newsletter';
+
+const EXPLORAR = [
+  { label: 'Catálogo', to: '/catalogo' },
+  { label: 'Suscripción', to: '/suscripciones' },
+  { label: 'Carrito', to: '/carrito' },
+  { label: 'Mi cuenta', to: '/mi-cuenta' },
+];
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-  const [estado, setEstado] = useState("idle"); // idle | cargando | ok | error
-  const [mensaje, setMensaje] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setEstado("cargando");
-    try {
-      const data = await newsletterApi.suscribirse(email);
-      setMensaje(typeof data === "string" ? data : "¡Te sumaste al club!");
-      setEstado("ok");
-      setEmail("");
-    } catch (err) {
-      setMensaje(
-        err?.response?.data || "No pudimos sumarte. Probá de nuevo en un rato."
-      );
-      setEstado("error");
-    }
-  };
-
   return (
-    <footer className="mt-24 border-t hairline">
-      <div className="max-w-7xl mx-auto px-5 py-16 grid gap-12 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <h3 className="font-display text-2xl mb-3">TERRA</h3>
-          <p className="text-sm text-muted max-w-sm">
-            Cafés de origen, seleccionados directamente en la finca. Tostado
-            en pequeños lotes. Hecho en Uruguay.
+    <>
+      <Newsletter />
+
+      <footer className="overflow-hidden bg-cafe text-bg">
+        <div className="shell grid gap-14 pb-16 pt-16 md:grid-cols-[1.4fr_1fr_1fr] md:pt-24">
+          <p className="max-w-sm text-[15px] leading-relaxed text-bg/75">
+            Cafés de origen, seleccionados directamente en la finca. Tostado en pequeños lotes. Hecho en Uruguay.
+          </p>
+
+          <div>
+            <h4 className="eyebrow mb-6 text-bg/50">Explorar</h4>
+            <ul className="space-y-3 text-sm">
+              {EXPLORAR.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="link-underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="eyebrow mb-6 text-bg/50">Ayuda</h4>
+            <ul className="space-y-3 text-sm text-bg/85">
+              <li>Envíos y devoluciones</li>
+              <li>Cómo moler tu café</li>
+              <li>
+                <a href="mailto:florenciafuentesmdz@gmail.com" className="link-underline">
+                  Contacto
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Wordmark gigante, recortado contra el borde inferior */}
+        <p
+          aria-hidden
+          className="font-display select-none whitespace-nowrap px-[var(--gutter)] text-center leading-[0.76] text-terracota"
+          style={{ fontSize: 'min(23vw, 24rem)', fontStretch: '108%', letterSpacing: '-0.04em', marginBottom: '0.04em' }}
+        >
+          TERRA
+        </p>
+
+        <div className="border-t border-bg/15">
+          <p className="eyebrow shell py-6 text-center text-[10px] text-bg/50">
+            © {new Date().getFullYear()} TERRA — Cafés de origen
           </p>
         </div>
-        <div>
-          <h4 className="text-xs uppercase tracking-widest text-muted mb-4">Ayuda</h4>
-          <ul className="space-y-2 text-sm">
-            <li>Envíos y devoluciones</li>
-            <li>Cómo moler tu café</li>
-            <li>
-              <a href="mailto:florenciafuentesmdz@gmail.com" className="link-underline">
-                Contacto
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <h4 className="text-xs uppercase tracking-widest text-muted mb-4">Unite al club</h4>
-          <p className="text-sm text-muted mb-3">Enterate antes que nadie de nuevos ingresos y promociones.</p>
-          {estado === "ok" ? (
-            <p className="text-sm text-primary">{mensaje}</p>
-          ) : (
-            <form className="flex gap-2" onSubmit={handleSubmit}>
-              <input
-                type="email"
-                required
-                placeholder="Tu email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 bg-surface border hairline px-3 py-2 text-sm"
-              />
-              <button
-                disabled={estado === "cargando"}
-                className="bg-primary text-bg text-xs uppercase tracking-wide px-4 disabled:opacity-50"
-              >
-                {estado === "cargando" ? "..." : "Sumarme"}
-              </button>
-            </form>
-          )}
-          {estado === "error" && (
-            <p className="text-xs text-accent mt-2">{mensaje}</p>
-          )}
-        </div>
-      </div>
-      <div className="border-t hairline py-6 text-center text-xs text-muted">
-        © {new Date().getFullYear()} TERRA. Proyecto académico.
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

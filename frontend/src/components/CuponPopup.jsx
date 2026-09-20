@@ -37,56 +37,57 @@ export default function CuponPopup() {
   if (!visible) return null;
 
   return (
+    // Celular: cartel chico en la esquina inferior, sin fondo oscuro (la
+    //          página sigue usable). Desktop (md+): modal centrado.
     <div
-      className="fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-4"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-50 w-56 md:inset-0 md:bottom-auto md:right-auto md:flex md:w-auto md:items-center md:justify-center md:bg-ink/50 md:p-4"
       onClick={cerrar}
     >
       <div
-        className="relative bg-bg w-full max-w-2xl grid md:grid-cols-2 overflow-hidden shadow-xl"
+        role="dialog"
+        aria-label="Cupón de bienvenida"
+        className="relative grid h-auto w-full overflow-hidden bg-bg md:max-w-3xl md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          type="button"
           onClick={cerrar}
           aria-label="Cerrar"
-          className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center bg-bg/80 hover:bg-bg text-ink text-lg leading-none"
+          className="absolute right-0 top-0 z-10 flex h-10 w-10 items-center justify-center text-2xl leading-none text-ink md:right-2 md:top-2"
         >
           ×
         </button>
 
-        {/* Mitad blanca: info del cupón */}
-        <div className="order-2 md:order-1 flex flex-col justify-center px-8 py-10 sm:px-10">
-          <p className="text-xs uppercase tracking-[0.2em] text-muted mb-3">Bienvenida</p>
-          <h2 className="font-display text-ink text-3xl leading-tight mb-4">
-            10% off en tu primera compra
-          </h2>
-          <p className="text-sm text-muted mb-6">
+        <div className="flex flex-col justify-center p-5 md:px-12 md:py-14">
+          <p className="eyebrow mb-3 text-[10px] text-muted">Bienvenida</p>
+          <h2 className="display mb-4 pr-6 text-xl md:pr-0 md:text-[2.6rem]">10% off en tu primera compra</h2>
+          <p className="mb-6 hidden text-sm leading-relaxed text-ink/70 md:block">
             Usá este código en el checkout y llevate un 10% de descuento en cualquier pedido.
           </p>
 
-          <div className="flex items-center gap-3 border-2 border-dashed border-line px-4 py-3 mb-4">
-            <span className="font-display text-lg tracking-widest flex-1">{CODIGO_CUPON}</span>
+          <div className="flex flex-col gap-3 border border-dashed border-ink/35 p-3 md:flex-row md:items-center md:justify-between md:px-4">
+            <span className="font-display text-base tracking-[0.18em] md:text-lg">{CODIGO_CUPON}</span>
             <button
+              type="button"
               onClick={copiarCodigo}
-              className="text-xs uppercase tracking-wide bg-primary text-bg px-3 py-2 hover:opacity-90 transition whitespace-nowrap"
+              className="eyebrow bg-ink px-4 py-2.5 text-[10px] text-bg transition-colors duration-500 hover:bg-terracota"
             >
               {copiado ? '¡Copiado!' : 'Copiar código'}
             </button>
           </div>
 
-          <button
-            onClick={cerrar}
-            className="text-xs uppercase tracking-wide link-underline self-start"
-          >
+          <button type="button" onClick={cerrar} className="eyebrow link-underline mt-6 hidden self-start md:block">
             Seguir viendo la tienda
           </button>
         </div>
 
-        {/* Mitad imagen */}
-        <div className="order-1 md:order-2 min-h-[200px] md:min-h-[420px]">
+        <div className="hidden md:block md:min-h-[440px]">
           <img
-            src="https://images.unsplash.com/photo-1719488757646-711cdaa7ca2c?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+            src="https://images.unsplash.com/photo-1719488757646-711cdaa7ca2c?q=75&w=700&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
             alt="Bienvenida, 10% off"
-            className="w-full h-full object-cover"
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
           />
         </div>
       </div>

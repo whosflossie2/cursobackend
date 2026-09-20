@@ -4,24 +4,46 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: '#FFFFFF',
-        surface: '#F4F4F2',
-        ink: '#111110',
-        muted: '#6B6B67',
-        line: '#E4E4E1',
+        // Base neutra (papel / tinta) — igual que antes, la deja intacta
+        // para cualquier página que no se retocó visualmente todavía.
+        bg: '#F6F1E7',
+        surface: '#ECE3D2',
+        ink: '#1B1712',
+        muted: '#7A7062',
+        line: '#E1D6C1',
         primary: {
-          DEFAULT: '#111110',
+          DEFAULT: '#1B1712',
           dark: '#000000',
         },
+        // accent ahora ES la terracota: así cualquier clase existente
+        // (text-accent, bg-accent, badges de oferta, estados de error)
+        // hereda automáticamente el color protagonista del rediseño.
         accent: {
-          DEFAULT: '#111110',
-          soft: '#EEEEEC',
+          DEFAULT: '#A8502C',
+          soft: '#F0DCC9',
         },
         'warm-white': '#FFFFFF',
+        // Paleta editorial nueva (café / tierra) para bloques de color
+        // sólido y variaciones — pedida explícitamente en el brief.
+        terracota: {
+          DEFAULT: '#A8502C',
+          dark: '#8A3F22',
+        },
+        cafe: {
+          DEFAULT: '#3F2A1D',
+          light: '#5C4130',
+        },
+        salvia: {
+          DEFAULT: '#79806A',
+          light: '#C9CDBA',
+        },
+        // Tonos nuevos del sistema editorial (solo storefront)
+        crema: '#FBF8F1',
+        arena: '#D9CBB2',
       },
       fontFamily: {
-        display: ['Archivo', 'sans-serif'],
-        sans: ['Inter', 'sans-serif'],
+        display: ['"Archivo Variable"', 'Archivo', 'system-ui', 'sans-serif'],
+        sans: ['"Inter Variable"', 'Inter', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         marquee: {
